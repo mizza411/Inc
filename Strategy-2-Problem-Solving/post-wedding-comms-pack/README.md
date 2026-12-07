@@ -44,7 +44,7 @@ Sources: [The Knot Real Weddings Study](https://www.theknot.com/content/real-wed
 Streamlit app with **Guests** and **Vendors** tabs:
 
 1. Upload CSV (guest: Name + Phone; legacy Name + Email supported)
-2. Generate guest messages via OpenAI Chat Completions (or apply vendor templates)
+2. Generate guest messages via DeepSeek (default) or OpenAI Chat Completions (or apply vendor templates)
 3. Review/edit; set status Pending / Sent / Skipped
 4. Export CSV with WhatsApp links or copy-paste text
 5. Optional: SendGrid email for rows with Email (diaspora)
@@ -55,7 +55,7 @@ Streamlit app with **Guests** and **Vendors** tabs:
 ```bash
 cd Strategy-2-Problem-Solving/post-wedding-comms-pack
 pip install -r requirements.txt
-# .env: OPENAI_API_KEY (optional: SENDGRID_API_KEY, SENDER_EMAIL, OPENAI_MODEL)
+# .env: LLM_PROVIDER=deepseek + DEEPSEEK_API_KEY (or OPENAI_API_KEY; optional: SENDGRID_API_KEY, SENDER_EMAIL)
 python -m streamlit run app.py
 ```
 
@@ -107,7 +107,7 @@ Wizard-of-Oz with 3 couples: test **₦10k self-serve** willingness-to-pay; opti
 | Layer | Choice |
 |-------|--------|
 | UI | Streamlit (MVP) → simple web app later |
-| AI | OpenAI Chat Completions |
+| AI | DeepSeek (default) or OpenAI Chat Completions |
 | Email | SendGrid (diaspora) |
 | WhatsApp | Copy-export → Twilio/BSP |
 | Payments | Paystack |
