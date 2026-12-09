@@ -96,6 +96,18 @@ def _render_checklist(df: pd.DataFrame, key_prefix: str) -> pd.DataFrame:
     return out
 
 
+def _sync_message_widget(df: pd.DataFrame, key_prefix: str) -> None:
+    """Push programmatically-set messages into the text-area widget state.
+
+    Streamlit keeps a text_area's value by its ``key`` once it has rendered,
+    so a later ``value=`` is ignored and the widget keeps its stale (empty)
+    value. Generation and the vendor template buttons write to the dataframe
+    only, so we sync the widget keys here before the checklist re-renders.
+    """
+    for i, row in df.iterrows():
+        st.session_state[f"{key_prefix}_msg_{i}"] = str(row.get("Message", "") or "")
+
+
 def _guest_tab() -> None:
     st.subheader("Guest gratitude")
     st.markdown(
@@ -135,6 +147,7 @@ def _guest_tab() -> None:
             progress.progress((n + 1) / len(df))
         st.session_state.guest_df = df
         progress.empty()
+        _sync_message_widget(df, "guest")
         if errors:
             st.warning("Some messages failed:\n" + "\n".join(errors[:5]))
         else:
@@ -215,6 +228,7 @@ def _vendor_tab() -> None:
             for i, row in df.iterrows():
                 df.at[i, "Message"] = build_vendor_thank_you(row.to_dict(), couple_names=couple)
             st.session_state.vendor_df = df
+            _sync_message_widget(df, "vendor")
             st.success("Thank-you templates applied.")
     with col2:
         if st.button("Apply review-request template to all", key="vendor_review"):
@@ -225,6 +239,7 @@ def _vendor_tab() -> None:
                     row.to_dict(), couple_names=couple
                 )
             st.session_state.vendor_df = df
+            _sync_message_widget(df, "vendor")
             st.success("Review-request templates applied.")
 
     df = _render_checklist(st.session_state.vendor_df, "vendor")

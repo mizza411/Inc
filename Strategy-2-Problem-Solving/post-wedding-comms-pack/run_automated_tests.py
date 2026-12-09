@@ -37,6 +37,11 @@ def main() -> int:
         ("Paystack", [sys.executable, "-m", "unittest", "test_paystack.py", "-q"], None),
         ("Landing smoke", [sys.executable, "-m", "unittest", "test_landing_smoke.py", "-q"], None),
         ("Streamlit UI smoke", [sys.executable, "test_streamlit_p0.py"], STREAMLIT_TIMEOUT_SEC),
+        (
+            "Generation widget sync",
+            [sys.executable, "-m", "unittest", "test_generation_widget_sync.py", "-q"],
+            STREAMLIT_TIMEOUT_SEC,
+        ),
     ]
     for name, cmd, timeout in steps:
         code = _run(cmd, timeout=timeout)
