@@ -11,5 +11,5 @@ window.PWCP_LANDING = {
   // You set this locally — see SET_CONTACT_URL.md (Form / mailto / IG). Never put a phone here.
   CONTACT_URL: "",
   WHATSAPP_E164: "",
-  APP_URL: "",
+  APP_URL: "https://idfpx3qzz847sfprtyzthg.streamlit.app",
 };
