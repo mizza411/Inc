@@ -20,11 +20,13 @@ Repo already includes static files under `landing/`.
 **Step-by-step:** [`landing/SET_CONTACT_URL.md`](./landing/SET_CONTACT_URL.md) (Google Form recipe + mailto / IG).
 
 1. Edit committed `landing/config.js` with a **non-phone** contact only:
-   - `CONTACT_URL` — Google Form, `mailto:…`, or Instagram `https://ig.me/m/yourhandle`
+   - `CONTACT_URL` — the live app URL for early access, or a Google Form, `mailto:…`, or Instagram `https://ig.me/m/yourhandle` once one exists
    - `APP_URL` — Streamlit Cloud URL (fill after section B)
 2. Optional **local-only** WhatsApp tests: copy `config.local.js.example` → `config.local.js` (gitignored), set `WHATSAPP_E164` on your machine only.
 3. Commit + push (when you choose) — confirm `config.local.js` is **not** staged.
-4. Open the Pages URL; confirm **Request access** opens your Form / mailto / IG.
+4. Open the Pages URL; confirm **Open the app** opens the live Streamlit app, and that no setup text is visible.
+
+**Early access (current):** the page is honest with no gate. Copy says free during early access, ₦10,000 at launch, and `CONTACT_URL` points at the app so nobody hits a dead end. Swap `CONTACT_URL` for a Google Form later, in one line, when a brand account exists.
 
 **Local preview:** open `landing/index.html` in a browser (or any static server).
 

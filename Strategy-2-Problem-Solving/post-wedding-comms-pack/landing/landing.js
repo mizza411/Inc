@@ -31,7 +31,7 @@
   if (waLink) {
     if (cfg.CONTACT_URL) {
       waLink.href = cfg.CONTACT_URL;
-      waLink.textContent = "Request access";
+      waLink.textContent = "Open the app";
     } else if (waHref) {
       waLink.href = waHref;
       waLink.textContent = "DM WhatsApp — ACCESS";

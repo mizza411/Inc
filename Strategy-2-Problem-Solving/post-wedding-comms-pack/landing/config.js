@@ -8,8 +8,8 @@
  *   copy config.local.js.example → config.local.js (gitignored).
  */
 window.PWCP_LANDING = {
-  // You set this locally — see SET_CONTACT_URL.md (Form / mailto / IG). Never put a phone here.
-  CONTACT_URL: "",
+  // Early access: the access CTA opens the live app directly (no phone, no gate).
+  CONTACT_URL: "https://idfpx3qzz847sfprtyzthg.streamlit.app",
   WHATSAPP_E164: "",
   APP_URL: "https://idfpx3qzz847sfprtyzthg.streamlit.app",
 };
