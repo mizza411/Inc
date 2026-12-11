@@ -10,7 +10,7 @@
 | Thread topic | Maps to | Progress / status | Pending (not chat-only) | Manual tests (you) |
 |--------------|---------|-------------------|-------------------------|--------------------|
 | Pending-task count + days-left + priority | **Portfolio time-left** (top of this file) | Recount method documented; focus order set | Refresh table after each completion | None for the count itself |
-| §7 DeepSeek / wedding launch | **§7** Post-Wedding Comms Pack | Phase **1b** + **landing artifact** shipped; suite green 2026-07-23 | Publish Pages + Streamlit host (`DEPLOY.md`) → §B/§D → IG/0b | `MANUAL_TEST.md` §B/§D/§P1 once at sign-off |
+| §7 DeepSeek / wedding launch | **§7** Post-Wedding Comms Pack | Phase **1b** provider layer landed 2026-12-07; suite green 2026-12-09 (6 steps); **app + landing both live 2026-12-09**; §B + §D manual passes done | Phase 0b outreach (IG + DMs) | `MANUAL_TEST.md` §P1 after the 0b go |
 | Switch to Online Tasks Income (menu **4**) | **OTI-INC-1** + tracker | Tooling complete; **core tabs opened**; all platform accounts still **No** | Day 1 signups + payment checks + CLI `update-platform` | `online_tasks_income/MANUAL_TEST.md` Day 1 |
 
 **Recommended new task file?** **No** — keep `.cursor/rules/task.md` + existing `ONLINE_TASKS_36_DAY_INCOME_TRACKER.md` + §7. Added `online_tasks_income/MANUAL_TEST.md` only (owner signup steps; not a second backlog).
@@ -298,15 +298,6 @@ cd C:\dev\Inc\field_intelligence_radar
 
 ---
 
-## BB-LINKS-UX-1 — Reviewer UX / flat doc / app tray / template rename (§5 add-on) (pointer)
-
-**Status:** 🟢 **Phases 0–4 ✅** (2026-08-20) · optional **5** open · delete after MANUAL (+ branding polish if still open)  
-**Authoritative backlog:** [`.cursor/rules/task_bb_links_reviewer_ux.md`](task_bb_links_reviewer_ux.md)  
-**Polish follow-on:** [`.cursor/rules/task_bb_links_branding_polish.md`](task_bb_links_branding_polish.md) — **BB-BRAND-1** title casing + template-as-guide wording (**~35 min**; **1 day** @ 1–2 phases/day)  
-**Next:** implement **BB-BRAND-1** Phase 1 **or** owner MANUAL §Q **or** optional UX Phase 5
-
----
-
 ## BB-BRAND-1 — Title casing + template-as-guide (§5 / BB-LINKS polish) (pointer)
 
 **Status:** 🟢 **Phase 1 ✅** (2026-08-20) — owner glance then delete satellite  
@@ -512,7 +503,7 @@ cd C:\dev\Inc\field_intelligence_radar
 | 5 | Inc Hub strategy automation | 3feaaaa3 | Section 4 Phase 5 Hub front door is closed. | Optional Phase 5.5 schedule, only after you pick a weekday and time | Optional section G Enter | **Yes** |
 | 6 | Business bookmarks organization | 25183a48 | Sorter import and review are shipped. The queue is still yours to file. | Hygiene, then batch file. Phase 3 auto de-bookmark is not built. | `business_bookmark_sorter/MANUAL_TEST.md` sections A-F | **Yes** |
 | 7 | Problem survey integration | 11c21132 | Section 1 Phases A-C2 are done. The survey is on GitHub Pages. | C3, retire the Google Form, then the live dashboard check | `problem_identification_tool/MANUAL_TEST.md` C3 | **Yes** |
-| 8 | Wedding business ideas exploration | 00da8ab7 | Section 7 Phase 1b and the landing files are shipped. The chat's last line is older than that. | Publish the landing, set the public contact link, host the app, then Phase 0b | `post-wedding-comms-pack/MANUAL_TEST.md` sections B, D, and P1 once at sign-off, plus the public contact link | **Yes** |
+| 8 | Wedding business ideas exploration | 00da8ab7 | Section 7 Phase 1b provider layer landed 2026-12-07 and the landing files are shipped. Suite green 2026-12-07. | Publish the landing, set the public contact link, host the app, then Phase 0b | `post-wedding-comms-pack/MANUAL_TEST.md` sections B, D, and P1 once at sign-off, plus the public contact link | **Yes** |
 | 9 | Pending tasks overview | d0e628f0 | Same handoff as the 2026-07-23 block at the top of this file | Online-tasks Day 1 signups, and the wedding host work in row 8 | `online_tasks_income/MANUAL_TEST.md` Day 1 | **Yes** |
 | 10 | Business idea formulation strategy | 299b05fe | You stopped after section 15-17 were pushed (`d47a07d`). Section 15 and section 16 are still planning. | Pick hypothesis A, B, or C in section 16 before any build | None until you pick | **Yes** |
 
@@ -541,7 +532,7 @@ cd C:\dev\Inc\field_intelligence_radar
 | 3 | Strategy 8 retirement and verif… | Notes **§6** Retire TrendHunter / Strategy 8 | Phases 1–3 **all [x]** — removed from runner, archived, `DEPRECATED.md` | None for retirement; use Strategy **14** for global trends | **None** | **Yes** |
 | 4 | Client engagement strategies | **Software Development — Client follow-up playbook** + `Started-Businesses/software-development.md` | Playbook + ethical hacks **done** (2026-07-20) | Optional: named-client customize, contract clause, NG channel notes, printable checklist | **None** (ops doc — not a product UI) | **Yes** |
 | 5 | Inc Hub strategy automation | **§4** Phase 5 Hub agent formulation front door | **v1 CLOSED** (shipped + 2026-07-20 handoff) | Optional **5.5** schedule; §G Cursor **Enter** | Optional: `inc_launcher/MANUAL_TEST.md` §G | **Yes** |
-| 6 | Wedding business ideas explo… | **§7** Post-Wedding Comms Pack (`post-wedding-comms-pack/`); games app **deferred** | Phase **1b** + landing artifact shipped; suite green 2026-07-23; phone CTA removed from public config (2026-07-26) | `CONTACT_URL` (Form/mailto/IG) → Pages + Streamlit (`DEPLOY.md`) → Phase 0b | `post-wedding-comms-pack/MANUAL_TEST.md` §B/§D/§P1 once at sign-off | **Yes** |
+| 6 | Wedding business ideas explo… | **§7** Post-Wedding Comms Pack (`post-wedding-comms-pack/`); games app **deferred** | Phase **1b** provider layer landed 2026-12-07; suite green 2026-12-09; **Pages + Streamlit live 2026-12-09** (early-access copy, no gate); §B + §D manual passes done | Phase 0b outreach (IG + DMs) → §P1 after go | `post-wedding-comms-pack/MANUAL_TEST.md` §P1 once at sign-off | **Yes** |
 | 7 | Problem survey integration | **§1** Problem ID Tool + Strategy 3 (`ill_pay_to_v1`) | Phases A–C2 **done**; survey live on Pages | **C3** retire Google Form + live dashboard smoke; optional first distributor | **Yes — you:** `problem_identification_tool/MANUAL_TEST.md` **C3** | **Yes** — pending = MANUAL_TEST, not chat |
 | 8 | Business bookmarks organizat… | **§5** Business Bookmark Sorting (`business_bookmark_sorter/`) | Import/review/file+docx **shipped**; ~**1926** pending (re-check `status`) | Hygiene → batch file; Phase 3 auto de-bookmark **not built** | **Yes — you:** `business_bookmark_sorter/MANUAL_TEST.md` §§A–F | **Yes** |
 | 9 | Field intelligence app strategy | **FIR-INC-1** + **FIR-ABUJA-MON-1** (`field_intelligence_radar/`) | Product phases **0–5 ✅**; cutover **6–8 ⏳**; visit monetization pack planned | Owner **6a/6b**; Day-1 visits / deposit before build | `ABUJA_MONETIZATION_MANUAL_TESTS.md` + `project_reminder` `FIR_INC_MOVE_MANUAL_TESTS.md` | **Yes** — open work on disk; secrets stay local files |
@@ -1055,9 +1046,17 @@ Automated sign-off **2026-06-29**: `python -m pytest inc_launcher/tests -q` + `p
 ---
 
 ### 5. Business Bookmark Sorting (Chrome → Inc folders)
-**Status:** Phase **0–2c + Track C + removal dialog + tooltips + gitignore** shipped; Phase **3** (auto de-bookmark) **not started**. **BB-TIMED-1 Phases 0–7 ✅** (2026-08-20) — timed Settings UI, session timer, auto-open, minimal confirm, Inc weekdays 11:00, PR boot config-only. Queue ~**1926 pending** (re-check: `python -m business_bookmark_sorter status`). Secure filing plan (A–G) locked 2026-07-20.  
+**Status:** Phase **0–2c + Track C + removal dialog + tooltips + gitignore** shipped; Phase **3** (auto de-bookmark) **not started**. **BB-TIMED-1 Phases 0–7 ✅** (2026-08-20) — timed Settings UI, session timer, auto-open, minimal confirm, Inc weekdays 11:00, PR boot config-only. **BB-LINKS-UX-1 Phases 0–4 ✅** (2026-08-20; folded here 2026-12-05, optional Phase 5 declined). Queue ~**1926 pending** (re-check: `python -m business_bookmark_sorter status`). Secure filing plan (A–G) locked 2026-07-20.  
 **ASAP add-on:** [`.cursor/rules/task_bookmark_timed_sessions.md`](task_bookmark_timed_sessions.md) — **Ready for single manual pass** (`MANUAL_TEST.md` §O / §§I–N); **delete satellite** after that pass + optional fold into this §5. **Stay in Inc**; do not move to `project_reminder`.  
-**UX follow-on (2026-08-20):** [`.cursor/rules/task_bb_links_reviewer_ux.md`](task_bb_links_reviewer_ux.md) — **BB-LINKS-UX-1 Phases 0–4 ✅**. Branding polish: [`.cursor/rules/task_bb_links_branding_polish.md`](task_bb_links_branding_polish.md) (**BB-BRAND-1** — “Business links **B**ookmark Reviewer” + template-as-**guide**-for-other-apps). Optional UX Phase **5**. Delete satellites after MANUAL / polish done.  
+**UX follow-on — BB-LINKS-UX-1 ✅ (Phases 0–4, folded here 2026-12-05; satellite deleted):**
+
+- **No Assign picker:** File / Enter resolve suggestion → `other`; read-only “Filing as: {label}”; toast keeps the destination label (`review_ui.py`, `review_actions.py`).
+- **Flat master doc:** `export.flat_list` + `sort_by: filed_at`, no category `##` headings, newest filed link is the last line (`export_markdown.py`).
+- **Own tray:** `review_tray.py` (teal icon, Open/focus + Quit) and `review_single_instance.py` (second launch focuses the first).
+- **Template instance #1:** “Business links Bookmark Reviewer” title + banner (`instance_branding.py`, `routes.json` → `product`) and `TEMPLATE.md` as the guide for Health / Investment.
+- **Proof:** `test_bb_links_ux_phase1/2/3.py`, `test_review_tray_live.py` (teal pixel, real Windows mutex, live pystray start/stop), `test_export.py`; MANUAL §Q automated with only an optional 10-second icon glance.
+- **Optional Phase 5 declined:** Settings default-destination override was reverted 2026-12-05, so no `default_destination` code remains in Inc. Branding polish stays in **BB-BRAND-1**.  
+
 **Goal:** Sort bookmarks from Chrome (`chrome://bookmarks/?q=business` and related trees) into the **correct folders/files inside `C:\dev\Inc`**, not into `business_bookmark_sorter\Business Links.md` (that path is a **temporary inbox only**). After Phase 2b/2c, filing means: **saved in `queue.json`**, visible in master **Business Links.md/.docx** (**flat** chronological list after BB-LINKS-UX-1 Phase 2), toast + **“Have you removed bookmark?”** gate, then user deletes in Chrome (Phase 3 still optional automation). Queue still keeps `filed_destination`.  
 **Tray entry:** Formulated ideas → **Bookmark review** (`bookmark_review`) · CLI: `python -m business_bookmark_sorter review` · app also has its **own** tray icon (Phase 3). Window title: **Business links Bookmark Reviewer**.  
 **Manual tests:** [`business_bookmark_sorter/MANUAL_TEST.md`](../business_bookmark_sorter/MANUAL_TEST.md) (human-only; agent runs pytest/status first)  
@@ -1268,7 +1267,7 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 | Item | Owner | Where |
 |------|--------|--------|
 | **BB-TIMED-1** Phases 1–7 (timed UI / auto-open / PR boot / Inc clock) | Agent after **0.4** confirm + phase pick | [`task_bookmark_timed_sessions.md`](task_bookmark_timed_sessions.md) |
-| **BB-LINKS-UX-1** Phases 0–4 (+opt 5): no Assign · flat doc · app tray · template rename · agent R1–R12 | Agent after owner phase pick | [`task_bb_links_reviewer_ux.md`](task_bb_links_reviewer_ux.md) — delete after done+test |
+| **BB-LINKS-UX-1** Phases 0–4 ✅ (folded into §5 2026-12-05): no Assign · flat doc · app tray · template rename | Shipped | this §5 (satellite deleted) |
 | Phase 3 de-bookmark | Agent (when you ask) | this § Phase 3 / BB-TIMED optional 8.1 |
 | MANUAL_TEST §§D–E (file → delete → dialog; Stay in Chrome) | **You** — sign-off | `MANUAL_TEST.md` |
 | MANUAL_TEST §§A–C (hygiene, keywords, batch habit) | **You** — ops | `MANUAL_TEST.md` |
@@ -1337,7 +1336,9 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 ---
 
 ### 7. Post-Wedding Comms Pack (Wedding — B2C digital)
-**Status (2026-07-23):** P0+P1 **code done**; Phase 1b DeepSeek shipped; **landing page in repo** (`landing/` + `DEPLOY.md`); automated suite **re-pass green** (incl. landing smoke); **Streamlit host + Phase 0b outreach still pending**; short manual **§B/§D/§P1** pending (you, once after host).  
+**Status (2026-12-09):** P0+P1 **code done**; automated suite **green 2026-12-09** (all 6 steps); Phase 1b provider layer **landed 2026-12-07**; **Streamlit app live** (`idfpx3qzz847sfprtyzthg.streamlit.app`, paywall off); **landing page published 2026-12-09** (early-access copy, no gate, no Paystack claim); **remaining:** Phase 0b outreach (IG + DMs); short manual **§B ✅ · §D ✅**; **§P1** pending (after the 0b go).  
+
+> **Correction (2026-12-07):** The 2026-07-23 status above said Phase 1b DeepSeek had shipped and the suite had re-passed. It had not. `generation.py` was still OpenAI-only, and `test_generation_providers.py` failed with `ImportError: missing_key_message`. The provider layer was written on 2026-12-07 and the full suite now passes for real.  
 **Goal:** WhatsApp-first **post-wedding comms** for couples — AI-drafted guest thank-yous (gift/spray-aware), vendor wrap-up, checklist — **one-time B2C fee**; no MC/planner SaaS.  
 **Folder:** `Strategy-2-Problem-Solving/post-wedding-comms-pack/` — run: `python -m streamlit run app.py` from that folder  
 **Spec:** [post-wedding-comms-pack.md](../Strategy-2-Problem-Solving/post-wedding-comms-pack.md) · [README](../Strategy-2-Problem-Solving/post-wedding-comms-pack/README.md) · [LAUNCH_PLAN.md](../Strategy-2-Problem-Solving/post-wedding-comms-pack/LAUNCH_PLAN.md) · [DEPLOY.md](../Strategy-2-Problem-Solving/post-wedding-comms-pack/DEPLOY.md) · [MANUAL_TEST.md](../Strategy-2-Problem-Solving/post-wedding-comms-pack/MANUAL_TEST.md)  
@@ -1345,20 +1346,20 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 
 > **Phased plan:** Spec + folder README (P0/P1/P2) + `LAUNCH_PLAN.md`. Track ticks here — **no separate `post-wedding-comms-pack_tasks.md` needed** unless this section exceeds ~2 screens.
 
-#### Progress snapshot (updated 2026-07-23 convo → disk)
+#### Progress snapshot (updated 2026-12-07 convo → disk)
 
 | Area | State |
 |------|--------|
 | P0 MVP + `test_p0_flow.py` | ✅ |
 | P1 Paystack + `test_paystack.py` | ✅ |
-| Streamlit UI smoke `test_streamlit_p0.py` + `run_automated_tests.py` | ✅ Pass 2026-06-30; **re-pass agent 2026-07-23** (providers + landing) |
+| Streamlit UI smoke `test_streamlit_p0.py` + `run_automated_tests.py` | ✅ Pass 2026-06-30; **full 5-step green 2026-12-07** |
 | Pricing ₦10k flat (`PAYSTACK_AMOUNT_KOBO=1000000`) | ✅ Committed (`2e05157`) |
 | `LAUNCH_PLAN.md` / `DEPLOY.md` | ✅ Written |
-| Phase 1b DeepSeek / multi-provider | ✅ Shipped |
-| Landing HTML (`landing/` + smoke) | ✅ **In repo** — public CTA via `CONTACT_URL` (no phone in git); optional gitignored `config.local.js` |
-| Phase 0b couple outreach | ⬜ Pending (after live landing / app URL) |
-| Hosted Streamlit app | ⬜ Pending — see `DEPLOY.md` §B |
-| Short manual: §B AI, §D phone, §P1 live Paystack | ⬜ Pending — see `MANUAL_TEST.md` (DeepSeek for §B) |
+| Phase 1b DeepSeek / multi-provider | ✅ Shipped 2026-12-07 (not 2026-07-23) |
+| Landing HTML (`landing/` + smoke) | ✅ **Published** — https://mizza411.github.io/Inc/Strategy-2-Problem-Solving/post-wedding-comms-pack/landing/ (2026-12-09, early-access copy, no gate) |
+| Phase 0b couple outreach | ⬜ Pending (landing + app both live) |
+| Hosted Streamlit app | ✅ Live 2026-12-09 (`idfpx3qzz847sfprtyzthg.streamlit.app`) |
+| Short manual: §B AI, §D phone, §P1 live Paystack | §B ✅ (2026-12-09) · §D ✅ (2026-12-11); §P1 ⬜ Pending — see `MANUAL_TEST.md` |
 
 #### v1 definition of done (locked)
 
@@ -1390,8 +1391,10 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 - [x] Pitch copy — [`PHASE_0b_PITCH.md`](../Strategy-2-Problem-Solving/post-wedding-comms-pack/PHASE_0b_PITCH.md)
 - [x] Launch playbook — [`LAUNCH_PLAN.md`](../Strategy-2-Problem-Solving/post-wedding-comms-pack/LAUNCH_PLAN.md) (dev first → IG; IG-first variant documented)
 - [x] Landing artifact — [`landing/`](../Strategy-2-Problem-Solving/post-wedding-comms-pack/landing/) + [`DEPLOY.md`](../Strategy-2-Problem-Solving/post-wedding-comms-pack/DEPLOY.md) + `test_landing_smoke.py` (2026-07-23)
-- [ ] Publish landing live (GitHub Pages + `CONTACT_URL` in `config.js` — Form/mailto/IG; **never** commit phone) — guide: `landing/SET_CONTACT_URL.md`
-- [ ] Host Streamlit Cloud app (`DEPLOY.md` §B); set `APP_URL` in `landing/config.js`
+- [x] Publish landing live — GitHub Pages on 2026-12-09 at `https://mizza411.github.io/Inc/Strategy-2-Problem-Solving/post-wedding-comms-pack/landing/` (early-access copy, `CONTACT_URL` = app URL, no phone committed)
+- [x] Host Streamlit Cloud app — live 2026-12-09 at `https://idfpx3qzz847sfprtyzthg.streamlit.app` (public, paywall off)
+- [x] Add `DEEPSEEK_API_KEY` in the app's Settings → Secrets (done 2026-12-09)
+- [x] Set `APP_URL` in `landing/config.js` to `https://idfpx3qzz847sfprtyzthg.streamlit.app` (done 2026-12-09; landing smoke 5/5 green; committed `e92a02c`, pushed)
 - [ ] Create IG + 3 posts (**after** hosted URL / manual short pass)
 - [ ] DM 3 couples (Version A — ₦10k WTP); optional ₦15k done-for-you
 - [ ] **Go/no-go:** ≥2 couples WTP **₦10,000 flat** self-serve
@@ -1402,11 +1405,11 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 - [x] CSV schema + prompts + WhatsApp export + vendors + checklist
 - [x] `test_p0_flow.py` + `test_streamlit_p0.py` + `run_automated_tests.py`
 
-#### Phase 1b — LLM provider swap ✅ (2026-07-23)
+#### Phase 1b — LLM provider swap ✅ (landed 2026-12-07)
 - [x] **Preferred:** DeepSeek via OpenAI-compatible client (`LLM_PROVIDER=deepseek`, `DEEPSEEK_API_KEY`, `base_url=https://api.deepseek.com`)
 - [x] Optional multi-provider: `deepseek` \| `openai` \| `ngpt` (NGPT for Pidgin/Yoruba/Igbo later — set `LLM_BASE_URL` if endpoint differs)
 - [x] Update `generation.py`, `.env.example`, README, pitch FAQ (“not ChatGPT — workflow”)
-- [ ] Re-run `run_automated_tests.py` on your machine after pull; then **MANUAL_TEST §B** with DeepSeek key
+- [x] Re-run `run_automated_tests.py` after the provider layer landed — **all 5 steps green 2026-12-07**; then **MANUAL_TEST §B** with DeepSeek key (still yours)
 - [x] African alternatives noted: NGPT (text via `ngpt`), OkeyMeta / Orinode documented as non-default (speech-only Orinode skipped for drafts)
 
 #### Phase 2 (P1) — Monetization ✅ (code)
@@ -1418,16 +1421,18 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 - [ ] Guest-engagement import · PDF export · local-language templates (NGPT fit)
 
 #### v1 sign-off checklist (user — once)
-- [x] Automated: `python run_automated_tests.py` — **Pass 2026-06-30**; **re-pass 2026-07-23** (providers + landing smoke)
-- [ ] Short manual: `MANUAL_TEST.md` §B (AI tone) · §D (phone WhatsApp) · §P1 (live Paystack)
-- [ ] Hosted deploy + bio/landing URL (`DEPLOY.md` — Pages + Streamlit)
+- [x] Automated: `python run_automated_tests.py` — **Pass 2026-06-30**; **all 6 steps green 2026-12-09**
+- [x] Short manual §B (AI tone) — passed 2026-12-09 on the live app (DeepSeek messages render in the guest rows)
+- [x] Short manual §D (phone WhatsApp) — passed 2026-12-11 (wa.me link opened WhatsApp with the message pre-filled, emoji intact)
+- [ ] Short manual §P1 (live Paystack) — only after the Phase 0b go
+- [x] Hosted deploy + bio/landing URL (`DEPLOY.md` — Pages + Streamlit): app `idfpx3qzz847sfprtyzthg.streamlit.app`, landing published 2026-12-09
 - [ ] Phase 0b go → soft launch
-- [ ] Optional: Stage/commit/push landing + deploy docs when you choose
+- [x] Stage/commit/push landing + deploy docs — `c3d8d00` (2026-12-09)
 
 #### Out of scope (v1)
 - MC/planner SaaS · native App Store app · full wedding suite · print ops · WhatsApp API required
 
-**Priority:** Set public `CONTACT_URL` (Form/mailto/IG — no phone in git) → push → Streamlit Cloud → short manual §B/§D → IG/0b.
+**Priority:** Landing + app both live → §B ✅ §D ✅ → **IG/0b outreach next** (your work). (§P1 live Paystack only after the Phase 0b go.)
 
 > **Manual UI:** Only remaining human steps live in [MANUAL_TEST.md](../Strategy-2-Problem-Solving/post-wedding-comms-pack/MANUAL_TEST.md) (“Your minimum checklist”). Policy: `.cursor/rules/deferred-manual-testing.mdc`.
 

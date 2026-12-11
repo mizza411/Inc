@@ -74,8 +74,8 @@ Open the Local URL shown (usually http://localhost:8501).
 
 ### D. Guests — WhatsApp on phone (optional but recommended)
 
-- [ ] Open one `wa.me` link on your phone
-- [ ] WhatsApp opens with pre-filled message text
+- [x] Open one `wa.me` link on your phone — **passed 2026-12-11** via a temporary link test page (your own number typed on the phone, nothing stored)
+- [x] WhatsApp opens with pre-filled message text — message rendered intact, including the emoji and the dash
 
 ### E. Guests — legacy CSV (Name + Email only)
 
@@ -116,6 +116,16 @@ _Automated: `python -m unittest test_paystack.py` (mocked API + webhook). Live P
 - [ ] _Guest-link import — skip until P2_
 - [ ] _PDF export — skip until P2_
 - [ ] _Local language templates — skip until P2_
+
+---
+
+## Public contact link (owner, once)
+
+**Why not automated:** you create the public form or page, and you sign in as the product.
+
+**Tracker:** `task.md` section 7, and the 2026-11-19 archived row "Pending tasks and priorities". The step-by-step is `landing/SET_CONTACT_URL.md`.
+
+- [x] Set `CONTACT_URL` — done 2026-12-09 as the live app URL for early access, so the page has no dead end and no phone in the repo. A brand Google Form can replace it later in one line. Personal name is not shown to visitors.
 
 ---
 
