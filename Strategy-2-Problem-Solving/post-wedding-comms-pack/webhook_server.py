@@ -16,6 +16,7 @@ from dotenv import load_dotenv
 from flask import Flask, request
 
 from payment_store import record_verified_payment
+from paystack_client import payment_matches_expected
 
 load_dotenv()
 
@@ -65,15 +66,19 @@ def paystack_webhook():
     event = request.get_json(silent=True) or {}
     if event.get("event") == "charge.success":
         data = event.get("data") or {}
-        record_verified_payment(
-            {
-                "reference": data.get("reference"),
-                "email": (data.get("customer") or {}).get("email"),
-                "amount": data.get("amount"),
-                "currency": data.get("currency"),
-                "source": "webhook",
-            }
-        )
+        payment = {
+            "reference": data.get("reference"),
+            "email": (data.get("customer") or {}).get("email"),
+            "amount": data.get("amount"),
+            "currency": data.get("currency"),
+            "metadata": data.get("metadata"),
+        }
+        matches, why = payment_matches_expected(payment)
+        if not matches:
+            # 200 so Paystack stops retrying an event this product will never honour.
+            print(f"webhook ignored {payment.get('reference')}: {why}")
+            return {"status": "ignored", "reason": why}, 200
+        record_verified_payment({**payment, "source": "webhook"})
     return "OK", 200
 
 

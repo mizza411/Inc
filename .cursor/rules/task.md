@@ -1414,6 +1414,7 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 
 #### Phase 2 (P1) — Monetization ✅ (code)
 - [x] Paystack one-time unlock + webhook
+- [x] Payment guard (2026-12-11): verify **and** webhook require the exact ₦10,000 amount and `product: post-wedding-comms-pack` metadata before a reference records or unlocks — `payment_matches_expected` in `paystack_client.py`, 20 tests in `test_paystack.py`
 - [ ] Public live keys + `PAYMENTS_DISABLED=0` (after 0b go)
 - [ ] (Optional v1.x) WhatsApp Business API
 

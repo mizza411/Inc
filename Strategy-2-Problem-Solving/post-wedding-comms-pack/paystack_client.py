@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import secrets
 import time
@@ -10,6 +11,10 @@ from typing import Any
 import requests
 
 PAYSTACK_BASE = "https://api.paystack.co"
+
+# Tag written at initialize() and required again at verify(), so a reference
+# from any other Paystack integration on the same account cannot unlock this pack.
+EXPECTED_PRODUCT = "post-wedding-comms-pack"
 
 
 def _secret_key() -> str | None:
@@ -109,6 +114,49 @@ def verify_transaction(reference: str) -> tuple[dict[str, Any] | None, str | Non
             "currency": data.get("currency"),
             "email": (data.get("customer") or {}).get("email"),
             "paid_at": data.get("paid_at"),
+            "metadata": data.get("metadata"),
         }, None
     except requests.RequestException as exc:
         return None, str(exc)
+
+
+def _metadata_dict(raw: Any) -> dict[str, Any]:
+    """Paystack returns metadata as an object, but can send a JSON string."""
+    if isinstance(raw, dict):
+        return raw
+    if isinstance(raw, str) and raw.strip():
+        try:
+            parsed = json.loads(raw)
+        except json.JSONDecodeError:
+            return {}
+        return parsed if isinstance(parsed, dict) else {}
+    return {}
+
+
+def payment_matches_expected(payment: dict[str, Any]) -> tuple[bool, str | None]:
+    """True only for a payment that is this product and the expected price.
+
+    Guards both the verify path and the webhook path. Without it any successful
+    Paystack reference unlocks the pack, including one from another product or
+    from a smaller amount.
+    """
+    expected_kobo = default_amount_kobo()
+
+    raw_amount = payment.get("amount")
+    try:
+        amount = int(raw_amount)
+    except (TypeError, ValueError):
+        return False, "Payment amount is missing, so this reference cannot unlock."
+
+    if amount != expected_kobo:
+        return (
+            False,
+            f"Payment was {amount / 100:,.2f} NGN but the unlock price is "
+            f"{expected_kobo / 100:,.2f} NGN.",
+        )
+
+    product = _metadata_dict(payment.get("metadata")).get("product")
+    if product != EXPECTED_PRODUCT:
+        return False, "Payment is not for this product, so this reference cannot unlock."
+
+    return True, None
