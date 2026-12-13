@@ -1,0 +1,81 @@
+/* A small amount of product styling on top of Bootstrap. Nothing here changes
+   Bootstrap's own classes, so the shell stays recognisably Bootstrap. */
+
+:root {
+  --neri-ink: #14181f;
+  --neri-line: #e3e6ea;
+}
+
+body {
+  background: #f7f8fa;
+  color: var(--neri-ink);
+}
+
+.neri-shell {
+  min-height: 100vh;
+}
+
+.neri-topbar {
+  background: #fff;
+  border-bottom: 1px solid var(--neri-line);
+}
+
+.neri-brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.neri-brand small {
+  font-weight: 400;
+  color: #6c757d;
+}
+
+.neri-card {
+  background: #fff;
+  border: 1px solid var(--neri-line);
+  border-radius: 10px;
+}
+
+.neri-card-link {
+  cursor: pointer;
+}
+
+.neri-card-link:hover {
+  border-color: #c8ced6;
+  box-shadow: 0 2px 10px rgba(20, 24, 31, 0.06);
+}
+
+.neri-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  color: #5b6470;
+}
+
+.neri-dropzone {
+  border: 1px dashed #b9c0c9;
+  border-radius: 10px;
+  padding: 1.25rem;
+  text-align: center;
+  background: #fcfcfd;
+}
+
+.neri-dropzone.is-over {
+  border-color: #0d6efd;
+  background: #f1f6ff;
+}
+
+.neri-badge-soft {
+  background: #eef1f5;
+  color: #414a55;
+  font-weight: 500;
+}
+
+.neri-notice {
+  border-left: 4px solid #dc3545;
+  background: #fff5f5;
+}
+
+.neri-footer-note {
+  color: #6c757d;
+  font-size: 0.82rem;
+}

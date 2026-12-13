@@ -1,0 +1,47 @@
+# NERI local stack. MySQL is published on 3307 so it does not clash with the
+# MySQL 8 already running on this PC at 3306.
+services:
+  mysql:
+    image: mysql:8.0
+    command: --default-authentication-plugin=caching_sha2_password
+    environment:
+      MYSQL_ROOT_PASSWORD: root-only-local
+      MYSQL_DATABASE: neri
+      MYSQL_USER: neri
+      MYSQL_PASSWORD: change-me
+    ports:
+      - "3307:3306"
+    volumes:
+      - neri_mysql:/var/lib/mysql
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "neri", "-pchange-me"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: "4000"
+      AUTH_MODE: dev
+      DB_HOST: mysql
+      DB_PORT: "3306"
+      DB_USER: neri
+      DB_PASSWORD: change-me
+      DB_NAME: neri
+      STORAGE_DRIVER: local
+      STORAGE_ROOT: /app/storage
+    ports:
+      - "4000:4000"
+    volumes:
+      - neri_storage:/app/storage
+    command: sh -c "node scripts/migrate.js && node src/server.js"
+
+volumes:
+  neri_mysql:
+  neri_storage:

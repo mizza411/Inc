@@ -1,0 +1,169 @@
+# NERI-1 — Nollywood Earnings and Rights Infrastructure (research first, no code yet)
+
+**Status:** 🟡 Phases 1 to 5 written and approved. Phase 6 slices 1 to 3 (6a scaffold and tenancy, 6b auth and roles, 6c project and cast, 6d upload and single-use download) built and tested green. Code in `neri_nollywood_earnings/api/` (Node API, MySQL, tests) and `neri_nollywood_earnings/web/` (React, Bootstrap, Vite). Slice 4 is gated on 20 real contracts and is not started. Research deliverables in `neri_nollywood_earnings/`: `phase1_market_research.md`, `phase2_business_model_validation.md`, `phase3_requirements_and_journeys.md`, `phase4_architecture_and_schema.md`, `phase5_mvp_scope.md` (2026-12-12).
+**Attempt:** 1
+**Authoritative backlog:** this satellite only
+**Main `task.md`:** not referenced (overloaded: about 2,900 lines, 251 open boxes). Do not add a pointer there.
+**Source of the ask:** owner prompt in chat, 2026-12-12. Scope taken from that prompt only.
+**Delete when:** this track is finished and tested, or the owner closes it. Leave `task.md` in place.
+
+---
+
+## Owner lock (do not break, in any phase)
+
+- **No application code** until the owner approves the Phase 1 research and a business direction, in writing, on a later message. Planning, research, sources and diagrams are not code.
+- **No invented statistics.** Every number carries a source name, a date, and a URL, or it is labelled an assumption with the gap named.
+- **No assumption that actors will pay a subscription.** Willingness to pay is tested, never asserted.
+- **No royalty collection.** No private collection body, no substitute for a collective management organisation. AVRS and the Copyright Act 2022 are studied, not copied.
+- **No promise to recover money** an actor is not contractually owed.
+- **No claim that a streaming licence creates a performer royalty.** That is a question for the research, not a premise.
+- **No streaming-platform API assumed.** Netflix, Prime Video, Showmax and private production finances are treated as closed systems.
+- **No feature built because it is interesting.** Each feature carries one commercial reason and one legal reason, or it is cut.
+- **One phase per approval.** Findings are presented and the owner approves before the next major phase starts.
+
+---
+
+## Phase 1 — Market and industry research (approved to start)
+
+**Goal:** an evidence-led report that either supports or kills the opportunity, with the money flow and the law made plain.
+**Deliverable:** one report, sources table, assumptions register, and a gaps list.
+**Acceptance criteria:** every claim is sourced or labelled an assumption, all ten report sections are present, and the report ends with a ranked business model recommendation plus a clear invest or do not invest line.
+**Dependency:** none. **Risk:** paywalled or missing Nigerian industry data, mitigated by naming the gap instead of filling it.
+
+- [x] **1a — Law first (90 min).** Nigerian Copyright Act 2022 on performers' rights, audiovisual works, assignment and licence, and collective management. AVRS mandate, membership, licensing and money flow. What a private company may and may not do beside a CMO.
+- [x] **1b — Industry size and structure (75 min).** Nollywood output, formal and informal segments, associations (AGN, TAMPAN and similar), guild structures, and how a film actually reaches a screen in Nigeria. Verified figures only.
+- [x] **1c — Target customers and purchasing power (60 min).** Actors by tier, voice artists, screenwriters, directors, plus production houses, agencies, distributors and rights administrators. Rough count and rough capacity to pay, with ranges and sources.
+- [x] **1d — Competitors and alternatives (75 min).** AVRS and other collective bodies, entertainment and talent management software, royalty and rights platforms, studio and production tools, and the honest answer that today the main alternative is paperwork, WhatsApp and trust.
+- [x] **1e — How the money actually moves (60 min).** Producer to distributor to aggregator to platform. Fixed fee, buyout, revenue share, licence term, and what performers usually get. Why a licence does not automatically create a royalty.
+- [x] **1f — Report assembly (90 min).** Ten sections, sources table with URLs, assumptions register, unavailable-information list, ranked recommendation, and the invest or do not invest line.
+
+**Phase 1 total: 450 min. Do not start Phase 2 without owner approval of this report.**
+
+**Phase 1 result (12 Dec 2026):** report written to `neri_nollywood_earnings/phase1_market_research.md`. 44 sources with URLs, 9 named information gaps, 7 assumptions to validate, four models scored, ranked recommendation, and a conditional invest verdict. Two figures carry the decision. AVRS distributes about ₦100 million a year across the whole audiovisual collective, which rules out a private royalty business. Section 69(2) of the Copyright Act 2022 deems performer rights transferred to the producer, which rules out a performer-owned royalty claim. Recommendation: B2B contract and obligation workspace for production companies, with the performer view as a feature and not a subscription.
+
+---
+
+## Phase 2 — Business model validation
+
+**Goal:** pick one model on evidence, with kill criteria.
+**Deliverable:** a scored comparison of the four models plus a hybrid option, and a validation plan with the specific questions to ask real people.
+**Acceptance criteria:** every model scored on all ten axes in the owner's request, and each score carries a reason. Pricing shown as ranges with the reasoning, never as invented willingness to pay.
+**Dependency:** Phase 1 approved. **Risk:** model D looks attractive on paper and is legally impossible, so the legal gate scores first.
+
+- [x] **2a — Score the four models (90 min).** Actor platform, B2B production SaaS, negotiation and administration agency, broad rights infrastructure. Ten axes each.
+- [x] **2b — Willingness to pay without assuming it (60 min).** Interview scripts for actors, producers and agencies, pricing ladder, and the payment mechanism each side already trusts.
+- [x] **2c — Unit economics on variables (75 min).** Cost per account, support load, extraction cost per contract, reminder and storage cost, with blanks where data does not exist yet.
+- [x] **2d — Hybrid recommendation and kill criteria (45 min).** The pick, the reason, the first ninety days, and the signals that mean stop.
+
+**Phase 2 result (12 Dec 2026):** report written to `neri_nollywood_earnings/phase2_business_model_validation.md`. Legal gate run before scoring, so broad rights infrastructure was failed and removed as a starting model. Weighted totals of 100: hybrid 78.2, B2B SaaS 76.2, agency 63.4, actor platform 37.4. Recommendation is the hybrid, run as software plus a capped services desk that collects the contract corpus. Two calculations carry the decision. Break-even is 294 accounts at ₦30,000 a month against 47 at ₦75,000, so the price floor is arithmetic and not marketing. Extraction cost per contract is the blank that decides the business, at 71 percent margin at ₦500 per contract against 38 percent at ₦1,500. Kill criteria and continue criteria both carry numbers.
+
+---
+
+## Phase 3 — Product requirements and user journeys
+
+**Goal:** the smallest set of features that earns money, with the legal gate attached to each one.
+**Deliverable:** requirement list, journeys for actor and for production house, and a feature to law map.
+**Acceptance criteria:** every requirement traces to a Phase 2 finding, and any feature that touches collection, advice or personal data is flagged with its legal condition.
+**Dependency:** Phase 2 approved. **Risk:** scope creep into a full ATS and ERP, cut by the must-not list.
+
+- [x] **3a — Personas and journeys (75 min).** Actor on a new film, actor chasing an unpaid balance, producer running a cast payroll, agency tracking its roster.
+- [x] **3b — Capabilities to requirements, with the law attached (90 min).** Each of the ten proposed capabilities marked keep, later, or cut, with the reason.
+- [x] **3c — Non-functional requirements (60 min).** NDPA-aligned data handling, retention, consent, access logging, evidence quality for a contract field.
+
+**Phase 3 result (12 Dec 2026):** report written to `neri_nollywood_earnings/phase3_requirements_and_journeys.md`. Four personas, four journeys, ten capabilities marked (5 keep, 2 later, 3 cut), 30 numbered requirements each traced to a Phase 1 or Phase 2 finding, 32 non-functional requirements, and a 12 line must-not list. The three cuts (royalty dashboard, streaming usage visibility, casting marketplace) each needed a claim the company cannot support. Hardest requirement is R-PER-05, the performer view must never display a computed entitlement figure. Phase 4 must answer four design problems: cross-organisation performer identity, contract versioning against obligation schedules, mandate as an enforceable data state, and extraction cost control as architecture rather than policy.
+
+---
+
+## Phase 4 — Technical architecture and database design
+
+**Goal:** a design that is cheap to run, private by default, and honest about what it cannot know.
+**Deliverable:** architecture document, MySQL schema with ERD, extraction pipeline design, REST contract, and threat model.
+**Acceptance criteria:** tenancy and role model proven on paper, every sensitive field has an owner and a retention rule, and no design assumes platform API access.
+**Dependency:** Phase 3 approved. **Risk:** extraction over-promises, so confidence, human confirmation and source page are designed in from the start.
+
+- [x] **4a — System architecture (90 min).** React and Bootstrap front end, Node REST API, MySQL, Firebase Auth, Docker, modular services, audit log, notifications.
+- [x] **4b — Schema and ERD (105 min).** Organisations, users, roles, performers, projects, contracts, contract versions, extracted terms, obligations, payments, licences, documents, audit events.
+- [x] **4c — Contract extraction pipeline (75 min).** Upload, page split, field extraction, confidence, human confirm, correction trail. No auto legal advice, no silent guesses.
+- [x] **4d — REST contract and threat model (75 min).** Endpoint list, auth rules per endpoint, document access rules, brute force and document leak paths named.
+
+**Phase 4 result (12 Dec 2026):** report written to `neri_nollywood_earnings/phase4_architecture_and_schema.md`. Modular monolith plus one extraction worker, 19 tables with full DDL, 44 endpoints with a role and rate limit each, and an 18 entry threat model with a proof per entry. The four Phase 3 design problems are answered in section 2. Cross-organisation identity is solved by org-scoped performer rows plus a performer-initiated claim, so no global person directory exists. Contract versioning is enforced by a composite foreign key from obligation to (term, document_version). Mandate is a state machine with an event log, checked inside the module and not the router. Extraction cost is capped by an `extraction_quota` row incremented in the same transaction that enqueues. Phase 5 will cut this to one demo.
+
+---
+
+## Phase 5 — MVP scope and prioritisation
+
+**Goal:** a demo that proves value to a paying business in one sitting.
+**Deliverable:** must, should, later, never lists, and a slice plan with acceptance tests.
+**Acceptance criteria:** the demo script runs on paper end to end, and nothing in the MVP needs a platform API or a CMO licence.
+**Dependency:** Phase 4 approved. **Risk:** the MVP is too wide to ship, cut by the demo script.
+
+- [x] **5a — Cut list (45 min).** What ships, what waits, what is refused outright.
+- [x] **5b — Slice plan and demo script (60 min).** One producer, one actor, one contract, one unpaid balance, one reminder, one report.
+
+**Phase 5 result (12 Dec 2026):** report written to `neri_nollywood_earnings/phase5_mvp_scope.md`. Cut from 24 tables to 17 shipping and 7 waiting. Cut from 44 endpoints to 19. Six slices with a test and a minute estimate each. A 25-minute demo script written to be read aloud, ending on the producer's real question about handing the report to FilmOne. Phase 6 recalculated from 1,410 minutes to 960 for the MVP, with 450 parked and not cancelled. Gate before Phase 6: slice 4 needs 20 real contracts, and without them the build stops after slice 3.
+
+---
+
+## Phase 6 — Implementation
+
+**Goal:** build only the approved MVP slices.
+**Deliverable:** working app, modular code, migrations, seeds, and a smoke per slice.
+**Acceptance criteria:** each slice passes its own test and the previous slices still pass.
+**Dependency:** Phase 5 approved. **Risk:** the build runs ahead of the evidence, so each slice points at its Phase 5 line.
+
+- [x] **6a — Scaffold, Docker, env, CI, smoke (120 min).** React and Bootstrap shell, Node API shell, MySQL service, Firebase Auth wiring, one passing smoke.
+- [x] **6b — Auth, tenancy, roles (150 min).** Organisation isolation, role checks, invitation path, audit of access.
+- [x] **6c — Performer portfolio and filmography (150 min).** Profile, credits, verified project records, visibility controls.
+- [x] **6d — Contract vault (180 min).** Upload, versions, per-document access, download log, no public links.
+- [ ] **6e — Contract extraction with human confirm (210 min).** Fields, confidence, source page, correction trail, approval before a term becomes a record.
+- [ ] **6f — Obligation and payment tracker (180 min).** Payment terms, due dates, part payments, outstanding balance, reminder rules.
+- [ ] **6g — Production workspace (210 min).** Cast list per project, contract status per performer, payment run, licence record.
+- [ ] **6h — Reporting and exports (120 min).** Outstanding balances, contract coverage, licence history, CSV and PDF.
+- [ ] **6i — Audit viewer and notification centre (90 min).** Who saw what, and when, plus in-app alerts.
+
+**Phase 6 result, slices 1 to 3 (12 Dec 2026):** built and tested green. Slices 1 to 3 cover 6a, 6b, 6c and 6d per the Phase 5 slice plan. The API is a CommonJS Node/Express app in `api/src` with MySQL 8, no MongoDB, and no `jose` (Firebase ID tokens verify with `node:crypto` over JWKS, and download tokens are random hex hashed into MySQL). The web shell is React + Bootstrap + Vite in `web/src`. 29 automated tests pass (`node --test`), split into a tenancy contract test, a project and cast test, and a document test, plus an 11-check live walk of the seeded database. Test status is honest: Docker Desktop's Linux engine did not come up, so tests ran against a throwaway MySQL 8 on host port 3307 instead of the compose MySQL. Two tables were added beyond the Phase 4 design and are noted honestly: `project_performer` (the cast link, a genuine gap in the design) and `download_token` (so single use survives a restart). Slice 4 is not started, because the Phase 5 gate requires twenty real contracts first.
+
+---
+
+## Phase 7 — Testing, security review and deployment
+
+**Goal:** something a business can trust with contracts.
+**Deliverable:** test suite, security review, data protection review, deploy runbook.
+**Acceptance criteria:** automated tests green, no secret in the repo, document access proven per role, backup and restore rehearsed.
+**Dependency:** Phase 6 slices done. **Risk:** a document leak ends the company, so the security review is not skippable.
+
+- [ ] **7a — Automated tests (180 min).** Unit, integration and end to end on the demo script.
+- [ ] **7b — Security review (120 min).** Access control per endpoint, upload handling, secrets, dependency risk, logging of sensitive data.
+- [ ] **7c — Data protection review (90 min).** NDPA-aligned notices, consent, retention, deletion, and what is never collected.
+- [ ] **7d — Deploy runbook and backups (90 min).** Docker deploy, environment separation, backup and restore drill, monitoring and alerts.
+
+---
+
+## Estimate (agent time, not owner time)
+
+| Phase | Minutes |
+|---|---:|
+| 1 Market and industry research | 450 |
+| 2 Business model validation | 270 |
+| 3 Requirements and journeys | 225 |
+| 4 Architecture and database | 345 |
+| 5 MVP scope | 105 |
+| 6 Implementation | 1,410 |
+| 7 Testing, security, deployment | 480 |
+| **Total for this track** | **3,285** |
+
+Phase 1 alone, the only phase approved now: **450 min**.
+
+## Risks carried from the start
+
+| Risk | Early signal | Guard |
+|---|---|---|
+| Drifting into collection work a CMO owns | any design that holds or chases a royalty | legal gate in Phase 3b, refuse in Phase 5a |
+| Selling to actors who cannot pay | free trials with no conversion | B2B revenue first, actors supported by the business side |
+| Extraction errors read as legal facts | a term stored with no source page | human confirm in 4c and 6e |
+| Document leak | any public file link | per-document access and logs in 6d, review in 7b |
+| Industry data turns out thin | few credible Nigerian sources | name the gap, do not fill it with guesses |
+
+## Next action after this entry
+
+Start Phase 1a to 1f, then present the report and stop for approval. Nothing else.

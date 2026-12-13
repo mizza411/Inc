@@ -1,0 +1,24 @@
+{
+  "name": "neri-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "NERI - Nollywood earnings and rights infrastructure. Slices 1 to 3.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "seed": "node scripts/seed.js",
+    "test": "node --test --test-concurrency=1 \"tests/*.test.js\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "busboy": "^1.6.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mysql2": "^3.11.3",
+    "pdf-lib": "^1.17.1"
+  }
+}
