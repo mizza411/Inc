@@ -10,7 +10,7 @@
 | Thread topic | Maps to | Progress / status | Pending (not chat-only) | Manual tests (you) |
 |--------------|---------|-------------------|-------------------------|--------------------|
 | Pending-task count + days-left + priority | **Portfolio time-left** (top of this file) | Recount method documented; focus order set | Refresh table after each completion | None for the count itself |
-| §7 DeepSeek / wedding launch | **§7** Post-Wedding Comms Pack | Phase **1b** provider layer landed 2026-12-07; suite green 2026-12-09 (6 steps); **app + landing both live 2026-12-09**; §B + §D manual passes done | Phase 0b outreach (IG + DMs) | `MANUAL_TEST.md` §P1 after the 0b go |
+| §7 DeepSeek / wedding launch | **§7** Post-Wedding Comms Pack | Phase **1b** provider layer landed 2026-12-07; suite green 2026-12-09 (6 steps) with the payment guard added 2026-12-11; **app + landing both live 2026-12-09**; §B + §D + §P1 manual passes done (**§P1 test-mode 2026-12-13**) | Phase 0b outreach (IG + DMs) | `MANUAL_TEST.md` — nothing left for you until the first real sale (real card page) |
 | Switch to Online Tasks Income (menu **4**) | **OTI-INC-1** + tracker | Tooling complete; **core tabs opened**; all platform accounts still **No** | Day 1 signups + payment checks + CLI `update-platform` | `online_tasks_income/MANUAL_TEST.md` Day 1 |
 
 **Recommended new task file?** **No** — keep `.cursor/rules/task.md` + existing `ONLINE_TASKS_36_DAY_INCOME_TRACKER.md` + §7. Added `online_tasks_income/MANUAL_TEST.md` only (owner signup steps; not a second backlog).
@@ -532,7 +532,7 @@ cd C:\dev\Inc\field_intelligence_radar
 | 3 | Strategy 8 retirement and verif… | Notes **§6** Retire TrendHunter / Strategy 8 | Phases 1–3 **all [x]** — removed from runner, archived, `DEPRECATED.md` | None for retirement; use Strategy **14** for global trends | **None** | **Yes** |
 | 4 | Client engagement strategies | **Software Development — Client follow-up playbook** + `Started-Businesses/software-development.md` | Playbook + ethical hacks **done** (2026-07-20) | Optional: named-client customize, contract clause, NG channel notes, printable checklist | **None** (ops doc — not a product UI) | **Yes** |
 | 5 | Inc Hub strategy automation | **§4** Phase 5 Hub agent formulation front door | **v1 CLOSED** (shipped + 2026-07-20 handoff) | Optional **5.5** schedule; §G Cursor **Enter** | Optional: `inc_launcher/MANUAL_TEST.md` §G | **Yes** |
-| 6 | Wedding business ideas explo… | **§7** Post-Wedding Comms Pack (`post-wedding-comms-pack/`); games app **deferred** | Phase **1b** provider layer landed 2026-12-07; suite green 2026-12-09; **Pages + Streamlit live 2026-12-09** (early-access copy, no gate); §B + §D manual passes done | Phase 0b outreach (IG + DMs) → §P1 after go | `post-wedding-comms-pack/MANUAL_TEST.md` §P1 once at sign-off | **Yes** |
+| 6 | Wedding business ideas explo… | **§7** Post-Wedding Comms Pack (`post-wedding-comms-pack/`); games app **deferred** | Phase **1b** provider layer landed 2026-12-07; suite green 2026-12-09; **Pages + Streamlit live 2026-12-09** (early-access copy, no gate); §B + §D + §P1 manual passes done (§P1 test-mode 2026-12-13) | Phase 0b outreach (IG + DMs) | `post-wedding-comms-pack/MANUAL_TEST.md` — nothing left until the first real sale | **Yes** |
 | 7 | Problem survey integration | **§1** Problem ID Tool + Strategy 3 (`ill_pay_to_v1`) | Phases A–C2 **done**; survey live on Pages | **C3** retire Google Form + live dashboard smoke; optional first distributor | **Yes — you:** `problem_identification_tool/MANUAL_TEST.md` **C3** | **Yes** — pending = MANUAL_TEST, not chat |
 | 8 | Business bookmarks organizat… | **§5** Business Bookmark Sorting (`business_bookmark_sorter/`) | Import/review/file+docx **shipped**; ~**1926** pending (re-check `status`) | Hygiene → batch file; Phase 3 auto de-bookmark **not built** | **Yes — you:** `business_bookmark_sorter/MANUAL_TEST.md` §§A–F | **Yes** |
 | 9 | Field intelligence app strategy | **FIR-INC-1** + **FIR-ABUJA-MON-1** (`field_intelligence_radar/`) | Product phases **0–5 ✅**; cutover **6–8 ⏳**; visit monetization pack planned | Owner **6a/6b**; Day-1 visits / deposit before build | `ABUJA_MONETIZATION_MANUAL_TESTS.md` + `project_reminder` `FIR_INC_MOVE_MANUAL_TESTS.md` | **Yes** — open work on disk; secrets stay local files |
@@ -1336,7 +1336,7 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 ---
 
 ### 7. Post-Wedding Comms Pack (Wedding — B2C digital)
-**Status (2026-12-09):** P0+P1 **code done**; automated suite **green 2026-12-09** (all 6 steps); Phase 1b provider layer **landed 2026-12-07**; **Streamlit app live** (`idfpx3qzz847sfprtyzthg.streamlit.app`, paywall off); **landing page published 2026-12-09** (early-access copy, no gate, no Paystack claim); **remaining:** Phase 0b outreach (IG + DMs); short manual **§B ✅ · §D ✅**; **§P1** pending (after the 0b go).  
+**Status (2026-12-13):** P0+P1 **code done**; automated suite **green 2026-12-09** (6 steps) with the **payment guard added 2026-12-11** (20 Paystack tests); Phase 1b provider layer **landed 2026-12-07**; **Streamlit app live** (`idfpx3qzz847sfprtyzthg.streamlit.app`, paywall off); **landing page published 2026-12-09** (early-access copy, no gate, no Paystack claim); short manual **§B ✅ (12-09) · §D ✅ (12-11) · §P1 ✅ test-mode (12-13)**; **remaining:** Phase 0b outreach (IG + DMs), then a decision on **unlock persistence** before charging real money. Two honest caveats: the hosted card page is still unseen (Paystack's test page offered the Success/Bank Auth/Declined simulator instead), and a free-tier sleep or reboot drops the session unlock unless the couple re-uses their reference.
 
 > **Correction (2026-12-07):** The 2026-07-23 status above said Phase 1b DeepSeek had shipped and the suite had re-passed. It had not. `generation.py` was still OpenAI-only, and `test_generation_providers.py` failed with `ImportError: missing_key_message`. The provider layer was written on 2026-12-07 and the full suite now passes for real.  
 **Goal:** WhatsApp-first **post-wedding comms** for couples — AI-drafted guest thank-yous (gift/spray-aware), vendor wrap-up, checklist — **one-time B2C fee**; no MC/planner SaaS.  
@@ -1359,7 +1359,7 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 | Landing HTML (`landing/` + smoke) | ✅ **Published** — https://mizza411.github.io/Inc/Strategy-2-Problem-Solving/post-wedding-comms-pack/landing/ (2026-12-09, early-access copy, no gate) |
 | Phase 0b couple outreach | ⬜ Pending (landing + app both live) |
 | Hosted Streamlit app | ✅ Live 2026-12-09 (`idfpx3qzz847sfprtyzthg.streamlit.app`) |
-| Short manual: §B AI, §D phone, §P1 live Paystack | §B ✅ (2026-12-09) · §D ✅ (2026-12-11); §P1 ⬜ Pending — see `MANUAL_TEST.md` |
+| Short manual: §B AI, §D phone, §P1 live Paystack | §B ✅ (2026-12-09) · §D ✅ (2026-12-11) · §P1 ✅ **test-mode** (2026-12-13, both caveats open) — see `MANUAL_TEST.md` |
 
 #### v1 definition of done (locked)
 
@@ -1416,6 +1416,8 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 - [x] Paystack one-time unlock + webhook
 - [x] Payment guard (2026-12-11): verify **and** webhook require the exact ₦10,000 amount and `product: post-wedding-comms-pack` metadata before a reference records or unlocks — `payment_matches_expected` in `paystack_client.py`, 20 tests in `test_paystack.py`
 - [ ] Public live keys + `PAYMENTS_DISABLED=0` (after 0b go)
+- [ ] **Unlock persistence before charging real money** — unlock lives in `st.session_state` and `data/verified_payments.json` sits on an ephemeral container, so a sleep or reboot can drop a paid couple. Current fallback: the **Already paid? Paste reference** box. Needs a decision (accept, or a durable unlock keyed to the couple)
+- [ ] **Real hosted card page** — never seen. Paystack's test page offered Success / Bank Authentication / Declined instead of a card form, so the first real card entry happens at the first real sale
 - [ ] (Optional v1.x) WhatsApp Business API
 
 #### Phase 3 (P2) — Stack integration (post-v1)
@@ -1425,7 +1427,7 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 - [x] Automated: `python run_automated_tests.py` — **Pass 2026-06-30**; **all 6 steps green 2026-12-09**
 - [x] Short manual §B (AI tone) — passed 2026-12-09 on the live app (DeepSeek messages render in the guest rows)
 - [x] Short manual §D (phone WhatsApp) — passed 2026-12-11 (wa.me link opened WhatsApp with the message pre-filled, emoji intact)
-- [ ] Short manual §P1 (live Paystack) — only after the Phase 0b go
+- [x] Short manual §P1 (test-mode Paystack) — **passed 2026-12-13** on the live app: TEST banner, payment → `?reference=` → unlocked, manual paste-reference fallback also unlocked, gated **Download export CSV** produced a real file. Caveats kept in the Phase 2 list: real card page unseen, unlock lost when the free tier sleeps
 - [x] Hosted deploy + bio/landing URL (`DEPLOY.md` — Pages + Streamlit): app `idfpx3qzz847sfprtyzthg.streamlit.app`, landing published 2026-12-09
 - [ ] Phase 0b go → soft launch
 - [x] Stage/commit/push landing + deploy docs — `c3d8d00` (2026-12-09)
@@ -1433,7 +1435,7 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 #### Out of scope (v1)
 - MC/planner SaaS · native App Store app · full wedding suite · print ops · WhatsApp API required
 
-**Priority:** Landing + app both live → §B ✅ §D ✅ → **IG/0b outreach next** (your work). (§P1 live Paystack only after the Phase 0b go.)
+**Priority:** Landing + app both live → §B ✅ §D ✅ §P1 ✅ (test-mode, 2026-12-13) → **IG/0b outreach next** (your work). Before charging real money: the real card page (unseen) and the unlock-persistence decision.
 
 > **Manual UI:** Only remaining human steps live in [MANUAL_TEST.md](../Strategy-2-Problem-Solving/post-wedding-comms-pack/MANUAL_TEST.md) (“Your minimum checklist”). Policy: `.cursor/rules/deferred-manual-testing.mdc`.
 

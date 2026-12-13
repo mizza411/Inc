@@ -94,18 +94,22 @@ Open the Local URL shown (usually http://localhost:8501).
 
 ## P1 — Paystack unlock (run at **v1** sign-off)
 
-_Automated: `python -m unittest test_paystack.py` (mocked API + webhook). Live Paystack requires your keys._
+_Automated: `python -m unittest test_paystack.py` (mocked API + webhook, 20 tests including the 2026-12-11 amount/product guard)._
 
-- [ ] Set `PAYMENTS_DISABLED=0` and `PAYSTACK_SECRET_KEY` in `.env`  
-  _Why not automated: live money + Paystack test/live keys on your account_
-- [ ] Sidebar **Get Paystack payment link** opens checkout  
-  _Why not automated: hosted Paystack UI in browser_
-- [ ] After test payment, **Verify payment** with reference unlocks exports/AI  
-  _Why not automated: end-to-end needs real or Paystack test transaction_
-- [ ] Gated actions blocked before unlock: AI generate, exports, vendor templates, email send  
-  _Why not automated: Streamlit widget visibility — smoke-tested via unit tests for logic only_
-- [ ] Optional: `python webhook_server.py` receives `charge.success`  
-  _Why not automated: needs public URL + Paystack dashboard config_
+**Passed 2026-12-13 on the live app, test mode only.** Keys went in via **Streamlit Secrets**, not `.env`: `PAYSTACK_SECRET_KEY` (test), `PAYMENTS_DISABLED="0"`, `PAYSTACK_AMOUNT_KOBO="1000000"`, `PAYSTACK_CURRENCY="NGN"`, `PAYSTACK_CALLBACK_URL` = app URL. Turned back to `PAYMENTS_DISABLED="1"` after the pass.
+
+- [x] Set `PAYMENTS_DISABLED=0` and `PAYSTACK_SECRET_KEY` — **passed 2026-12-13.** The sidebar switched from "Payments disabled (dev mode)" to **Unlock** with the ₦10,000 caption, which also proves `PAYSTACK_AMOUNT_KOBO` reached the code, because that caption is computed from it.
+- [x] Sidebar **Get Paystack payment link** opens checkout — **passed 2026-12-13.** Paystack showed the **TEST** banner, never Live.
+- [x] After test payment, **Verify payment** with reference unlocks exports/AI — **passed twice the same day**: the redirect path (`?reference=` on the way back) and the manual **Already paid? Paste reference** box, which produced "Verified - you can use all features."
+- [x] Gated actions blocked before unlock, open after — **passed 2026-12-13.** **Download export CSV** produced `guest_comms_export.csv` with columns `Name, Phone, Status, Message, WhatsAppLink` and correct phone normalisation (`08031234567` → `2348031234567`, `2347012345678` unchanged).
+- [ ] Optional: `python webhook_server.py` receives `charge.success` — **not tested.** Needs a public URL and Paystack dashboard config. The webhook path is unit-tested only.
+
+**Two caveats, both still open:**
+
+1. **Simulator only.** Paystack's test page offered **Success / Bank Authentication / Declined** instead of a card form, so the real hosted card page has never been seen. The first real card entry happens with the first real customer.
+2. **Sleep costs the session.** The free tier slept mid-flow and the unlock reset with it. The paste-reference box recovers it, but only if the couple still has that reference. Unlock is per browser session and `data/verified_payments.json` lives on an ephemeral container, so a reboot can drop a paid couple. Decide whether to accept that or build a durable unlock before charging real money.
+
+**What this pass does not cover:** a real card, 3DS, refunds, or one-payment-per-couple enforcement.
 
 **Webhook (production):** `POST /paystack/webhook` on port `WEBHOOK_PORT` (default 5001).
 
