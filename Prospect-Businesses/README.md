@@ -55,4 +55,5 @@ Each prospect idea card must have a sibling `{slug}-funding.md` copied from [`FU
 | `public-iron-asset-protect.md` | B2G iron-theft detect/respond (GOV-IRON-THEFT-1) |
 | `fsdp-lpp.md` | B2G sensitive-document protection pilot (GOV-SENSDOC-PROTECT-1) |
 | `wedding.md` | Wedding prospect, not started |
+| `wedding-digital-products.md` | Wedding digital products (e-invites, aso ebi, opt-in list), not started |
 | `fmcg-trading.md` | FMCG trading test, detergent first, not started |
