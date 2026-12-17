@@ -1,6 +1,6 @@
 # NERI-1 — Nollywood Earnings and Rights Infrastructure (research first, no code yet)
 
-**Status:** 🟡 Phases 1 to 5 written and approved. Phase 6 slices 1 to 3 (6a scaffold and tenancy, 6b auth and roles, 6c project and cast, 6d upload and single-use download) built and tested green. Code in `neri_nollywood_earnings/api/` (Node API, MySQL, tests) and `neri_nollywood_earnings/web/` (React, Bootstrap, Vite). Slice 4 is gated on 20 real contracts and is not started. Phase 7 is split (2026-12-17): 345 min can run now against slices 1 to 3, and 135 min is parked and named (7a-iii, 7c-ii, 7d-ii). Research deliverables in `neri_nollywood_earnings/`: `phase1_market_research.md`, `phase2_business_model_validation.md`, `phase3_requirements_and_journeys.md`, `phase4_architecture_and_schema.md`, `phase5_mvp_scope.md` (2026-12-12).
+**Status:** 🟡 Phases 1 to 5 written and approved. Phase 6 slices 1 to 3 (6a scaffold and tenancy, 6b auth and roles, 6c project and cast, 6d upload and single-use download) built and tested green. Code in `neri_nollywood_earnings/api/` (Node API, MySQL, tests) and `neri_nollywood_earnings/web/` (React, Bootstrap, Vite). Slice 4 is gated on 20 real contracts and is not started. Phase 7 is split (2026-12-17): 345 min can run now against slices 1 to 3, and 135 min is parked and named (7a-iii, 7c-ii, 7d-ii). 7b security review done on 17 Dec 2026. Research deliverables in `neri_nollywood_earnings/`: `phase1_market_research.md`, `phase2_business_model_validation.md`, `phase3_requirements_and_journeys.md`, `phase4_architecture_and_schema.md`, `phase5_mvp_scope.md` (2026-12-12).
 **Attempt:** 1
 **Authoritative backlog:** this satellite only
 **Main `task.md`:** not referenced (overloaded: about 2,900 lines, 251 open boxes). Do not add a pointer there.
@@ -136,15 +136,15 @@
 
 - [ ] **7a - Automated tests (180 min).**
   - [ ] **7a-i - Unit tests for the five lib helpers (45 min).** `lib/hash.js`, `lib/ulid.js`, `modules/documents/sniff.js`, `modules/documents/pages.js`, and `lib/storage.js` including the refusal of a key that escapes the storage root.
-  - [ ] **7a-ii - Integration gaps on the fifteen shipped endpoints (75 min).** Missing or malformed bearer token, valid token with no membership, wrong role, wrong mime, empty file, a file over the byte cap, an identical file hitting the sha256 dedupe, an expired download token, a token used by a different user, and a version that does not exist.
+  - [ ] **7a-ii - Integration gaps on the sixteen shipped endpoints (75 min).** Missing or malformed bearer token, valid token with no membership, wrong role, wrong mime, empty file, a file over the byte cap, an identical file hitting the sha256 dedupe, an expired download token, a token used by a different user, and a version that does not exist. Count corrected on 17 Dec 2026: there are 16 routes under `/v1` (15 was the earlier count).
   - [ ] **7a-iii - End to end on the 25-minute demo script (60 min). PARKED** until slices 4 to 6 exist. It needs terms, obligations, a derived balance and a report, so it cannot pass now.
-- [ ] **7b - Security review (120 min).** Nothing parked. This row can finish completely against slices 1 to 3.
-  - [ ] **7b-i - Access control matrix, one row per shipped endpoint (30 min).** The role allowed, the expected status for a stranger, and the 404-not-403 rule.
-  - [ ] **7b-ii - Upload and storage review (25 min).** The streaming byte cap, the whole-file memory ceiling it also sets, the mime sniff, and the storage key guard.
-  - [ ] **7b-iii - Secrets and config review (20 min).** `.env` ignored, `.env.example` placeholders only, and no secret in this track's git history.
-  - [ ] **7b-iv - Dependency risk (15 min).** `npm audit`. If the network refuses it, name the failure and do not call it clean.
-  - [ ] **7b-v - Logging review (15 min).** No filename, document name, or personal value in a log line or an error response.
-  - [ ] **7b-vi - Findings write-up with severity (15 min).** Includes the in-memory rate limiter and the `trust proxy` decision it depends on.
+- [x] **7b - Security review (120 min).** Nothing parked. This row can finish completely against slices 1 to 3.
+  - [x] **7b-i - Access control matrix, one row per shipped endpoint (30 min).** The role allowed, the expected status for a stranger, and the 404-not-403 rule.
+  - [x] **7b-ii - Upload and storage review (25 min).** The streaming byte cap, the whole-file memory ceiling it also sets, the mime sniff, and the storage key guard.
+  - [x] **7b-iii - Secrets and config review (20 min).** `.env` ignored, `.env.example` placeholders only, and no secret in this track's git history.
+  - [x] **7b-iv - Dependency risk (15 min).** `npm audit`. If the network refuses it, name the failure and do not call it clean.
+  - [x] **7b-v - Logging review (15 min).** No filename, document name, or personal value in a log line or an error response.
+  - [x] **7b-vi - Findings write-up with severity (15 min).** Includes the in-memory rate limiter and the `trust proxy` decision it depends on.
 - [ ] **7c - Data protection review (90 min).**
   - [ ] **7c-i - Written review of what is stored and who sees it (60 min).** Controller, data classes, visibility, the never-collected list, and retention marked as a proposal rather than a legal requirement.
   - [ ] **7c-ii - DPCO sign-off (30 min). PARKED** until a licensed DPCO answers on retention lengths.
@@ -153,6 +153,8 @@
   - [ ] **7d-ii - Backup and restore drill (45 min). PARKED.** Docker Desktop's Linux engine returns HTTP 500, so there is no compose stack to drill against.
 
 **Partial Phase 7 done when:** the security review exists with the per-endpoint matrix and a severity list, the new tests pass beside the existing 29, the data protection draft is written, and the runbook is written. Explicitly not done at that point: 7a-iii, 7c-ii, 7d-ii.
+
+**Phase 7 partial result, 7b security review (17 Dec 2026):** 7b done against slices 1 to 3 only. Written review at `neri_nollywood_earnings/phase7_security_review.md`: 16-row access matrix (the 12 org-scoped routes plus 4 others, and `/healthz`), upload and storage checklist, secrets and config checklist, dependency check, logging checklist, and 16 findings with severity (1 High, 6 Medium, 6 Low, 3 Informational). No finding was fixed in this pass, because the slice is review and write-up only. `npm audit --omit=dev` against the configured mirror (`registry.npmmirror.com`) failed with HTTP 404 `[NOT_IMPLEMENTED]`, exit 1, so that command is recorded as a failure, not clean. The same command with `--registry=https://registry.npmjs.org` returned 0 vulnerabilities, exit 0. `npm test` passed 29 of 29. Still open in Phase 7 partial: 7a-i, 7a-ii, 7c-i, 7d-i. Parked: 7a-iii, 7c-ii, 7d-ii. The High finding F-01 is the one to fix before any non-local deployment: dev auth mode is the default when `NODE_ENV` is not exactly `production`.
 
 ---
 
