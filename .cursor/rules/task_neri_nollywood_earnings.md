@@ -1,6 +1,6 @@
 # NERI-1 — Nollywood Earnings and Rights Infrastructure (research first, no code yet)
 
-**Status:** 🟡 Phases 1 to 5 written and approved. Phase 6 slices 1 to 3 (6a scaffold and tenancy, 6b auth and roles, 6c project and cast, 6d upload and single-use download) built and tested green. Code in `neri_nollywood_earnings/api/` (Node API, MySQL, tests) and `neri_nollywood_earnings/web/` (React, Bootstrap, Vite). Slice 4 is gated on 20 real contracts and is not started. Research deliverables in `neri_nollywood_earnings/`: `phase1_market_research.md`, `phase2_business_model_validation.md`, `phase3_requirements_and_journeys.md`, `phase4_architecture_and_schema.md`, `phase5_mvp_scope.md` (2026-12-12).
+**Status:** 🟡 Phases 1 to 5 written and approved. Phase 6 slices 1 to 3 (6a scaffold and tenancy, 6b auth and roles, 6c project and cast, 6d upload and single-use download) built and tested green. Code in `neri_nollywood_earnings/api/` (Node API, MySQL, tests) and `neri_nollywood_earnings/web/` (React, Bootstrap, Vite). Slice 4 is gated on 20 real contracts and is not started. Phase 7 is split (2026-12-17): 345 min can run now against slices 1 to 3, and 135 min is parked and named (7a-iii, 7c-ii, 7d-ii). Research deliverables in `neri_nollywood_earnings/`: `phase1_market_research.md`, `phase2_business_model_validation.md`, `phase3_requirements_and_journeys.md`, `phase4_architecture_and_schema.md`, `phase5_mvp_scope.md` (2026-12-12).
 **Attempt:** 1
 **Authoritative backlog:** this satellite only
 **Main `task.md`:** not referenced (overloaded: about 2,900 lines, 251 open boxes). Do not add a pointer there.
@@ -125,17 +125,34 @@
 
 ---
 
-## Phase 7 — Testing, security review and deployment
+## Phase 7 - Testing, security review and deployment
 
 **Goal:** something a business can trust with contracts.
 **Deliverable:** test suite, security review, data protection review, deploy runbook.
 **Acceptance criteria:** automated tests green, no secret in the repo, document access proven per role, backup and restore rehearsed.
 **Dependency:** Phase 6 slices done. **Risk:** a document leak ends the company, so the security review is not skippable.
 
-- [ ] **7a — Automated tests (180 min).** Unit, integration and end to end on the demo script.
-- [ ] **7b — Security review (120 min).** Access control per endpoint, upload handling, secrets, dependency risk, logging of sensitive data.
-- [ ] **7c — Data protection review (90 min).** NDPA-aligned notices, consent, retention, deletion, and what is never collected.
-- [ ] **7d — Deploy runbook and backups (90 min).** Docker deploy, environment separation, backup and restore drill, monitoring and alerts.
+**Partial Phase 7 (17 Dec 2026):** scoped against slices 1 to 3 only, because 7b can finish completely on what is built and 7a, 7c and 7d can each finish a real part. **Now: 345 min. Parked and named, not cancelled: 135 min.** A parked line is not done, and it is not deleted.
+
+- [ ] **7a - Automated tests (180 min).**
+  - [ ] **7a-i - Unit tests for the five lib helpers (45 min).** `lib/hash.js`, `lib/ulid.js`, `modules/documents/sniff.js`, `modules/documents/pages.js`, and `lib/storage.js` including the refusal of a key that escapes the storage root.
+  - [ ] **7a-ii - Integration gaps on the fifteen shipped endpoints (75 min).** Missing or malformed bearer token, valid token with no membership, wrong role, wrong mime, empty file, a file over the byte cap, an identical file hitting the sha256 dedupe, an expired download token, a token used by a different user, and a version that does not exist.
+  - [ ] **7a-iii - End to end on the 25-minute demo script (60 min). PARKED** until slices 4 to 6 exist. It needs terms, obligations, a derived balance and a report, so it cannot pass now.
+- [ ] **7b - Security review (120 min).** Nothing parked. This row can finish completely against slices 1 to 3.
+  - [ ] **7b-i - Access control matrix, one row per shipped endpoint (30 min).** The role allowed, the expected status for a stranger, and the 404-not-403 rule.
+  - [ ] **7b-ii - Upload and storage review (25 min).** The streaming byte cap, the whole-file memory ceiling it also sets, the mime sniff, and the storage key guard.
+  - [ ] **7b-iii - Secrets and config review (20 min).** `.env` ignored, `.env.example` placeholders only, and no secret in this track's git history.
+  - [ ] **7b-iv - Dependency risk (15 min).** `npm audit`. If the network refuses it, name the failure and do not call it clean.
+  - [ ] **7b-v - Logging review (15 min).** No filename, document name, or personal value in a log line or an error response.
+  - [ ] **7b-vi - Findings write-up with severity (15 min).** Includes the in-memory rate limiter and the `trust proxy` decision it depends on.
+- [ ] **7c - Data protection review (90 min).**
+  - [ ] **7c-i - Written review of what is stored and who sees it (60 min).** Controller, data classes, visibility, the never-collected list, and retention marked as a proposal rather than a legal requirement.
+  - [ ] **7c-ii - DPCO sign-off (30 min). PARKED** until a licensed DPCO answers on retention lengths.
+- [ ] **7d - Deploy runbook and backups (90 min).**
+  - [ ] **7d-i - Deploy runbook (45 min).** Environment separation, the migrate step, the seed step, and what a restore requires.
+  - [ ] **7d-ii - Backup and restore drill (45 min). PARKED.** Docker Desktop's Linux engine returns HTTP 500, so there is no compose stack to drill against.
+
+**Partial Phase 7 done when:** the security review exists with the per-endpoint matrix and a severity list, the new tests pass beside the existing 29, the data protection draft is written, and the runbook is written. Explicitly not done at that point: 7a-iii, 7c-ii, 7d-ii.
 
 ---
 
@@ -153,6 +170,8 @@
 | **Total for this track** | **3,285** |
 
 Phase 1 alone, the only phase approved now: **450 min**.
+
+Phase 7 split on 17 Dec 2026: **345 min can run now** against slices 1 to 3, and **135 min is parked and named** (7a-iii, 7c-ii, 7d-ii). The 480 min total in the table above is unchanged.
 
 ## Risks carried from the start
 
