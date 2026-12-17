@@ -660,6 +660,21 @@ def show_hub(config: Dict[str, Any]) -> None:
     if _hub_controller is None:
         _hub_controller = HubController()
     _hub_controller.show(config)
+    run_hub_open_actions(config)
+
+
+def run_hub_open_actions(config: Dict[str, Any]) -> None:
+    """Open configured hub_open_actions (file + url) each time the Hub opens.
+
+    INC-HUB-OPEN-ACTIONS-1. Additive: reads a top-level ``hub_open_actions``
+    list and runs each entry through the shared ``run_action`` dispatcher.
+    Failures are logged, not raised, so the Hub still opens.
+    """
+    for item in config.get("hub_open_actions") or []:
+        try:
+            run_action(item, INC_ROOT)
+        except Exception:
+            logger.exception("Hub open action failed: %s", item.get("label"))
 
 
 def open_hub_with_option_b(config: Dict[str, Any], item: Dict[str, Any]) -> None:

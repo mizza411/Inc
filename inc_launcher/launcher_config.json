@@ -237,6 +237,18 @@
       "action": "cursor"
     }
   ],
+  "hub_open_actions": [
+    {
+      "label": "Marketing channels (Word)",
+      "action": "file",
+      "path": "Strategy-2-Problem-Solving/post-wedding-comms-pack/MARKETING_CHANNELS.docx"
+    },
+    {
+      "label": "Post-Wedding Comms Pack (live)",
+      "action": "url",
+      "url": "https://idfpx3qzz847sfprtyzthg.streamlit.app"
+    }
+  ],
   "schedules": {
     "enabled": true,
     "items": [
