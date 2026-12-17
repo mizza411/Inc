@@ -282,7 +282,7 @@ cd C:\dev\Inc\field_intelligence_radar
 
 ## INC-HUB-OPEN-ACTIONS-1 - Auto-open marketing doc + Streamlit page when Inc Hub opens
 
-**Status:** 🟢 **Implemented + unit tests green** (2026-12-17) - not committed/pushed; live pick-up needs an Inc Launcher restart
+**Status:** 🟢 **COMPLETE** (2026-12-17) - committed `faa6aca`, pushed, live-confirmed by owner (Word + browser open on Inc Hub open)
 **Goal:** Each time Inc Hub opens, also open `MARKETING_CHANNELS.docx` in Word and the live Streamlit page in the default browser. Owner chose "every hub open, including the 11:30 schedule".
 **Folder:** `inc_launcher/` - primary files `hub_window.py` + `launcher_config.json`
 **Mechanism:** top-level `hub_open_actions` list (file + url) in `launcher_config.json`, dispatched by `run_hub_open_actions()` at the end of `show_hub()`. Additive only.
@@ -293,12 +293,12 @@ cd C:\dev\Inc\field_intelligence_radar
 - [x] **Phase 0 - Lock** - trigger = every `show_hub()` (tray click + 11:30 `daily_inc_hub`). Owner picked "every hub open".
 - [x] **Phase 1 - Config + hook** - `hub_open_actions` (file + url) + `run_hub_open_actions()` in `show_hub()`. Done when: unit test green.
 - [x] **Phase 2 - Prove (automated)** - `test_hub_open_actions.py` (5 tests). Done when: pytest green.
-- [ ] **Phase 3 - Live pick-up** - Restart Inc Launcher tray so the tray-click path re-reads the config, then open Inc Hub and confirm Word + browser open. The 11:30 schedule path reads fresh config on its next tick without a restart.
-- [ ] **Phase 4 - Commit/push** - slice-commit `hub_window.py`, `launcher_config.json`, `test_hub_open_actions.py`, and this task.md entry.
+- [x] **Phase 3 - Live pick-up** - Inc Launcher tray started fresh (PID 44392), owner opened Inc Hub and confirmed Word + browser both opened.
+- [x] **Phase 4 - Commit/push** - `faa6aca` on origin/main, slice-committed with only the INC-HUB-OPEN-ACTIONS-1 hunks.
 
 **Key files:** `inc_launcher/hub_window.py`, `inc_launcher/launcher_config.json`, `inc_launcher/tests/test_hub_open_actions.py`
 
-**Next:** commit/push when ready; owner restarts Inc Launcher tray and opens Inc Hub to confirm.
+**Next:** none - track complete.
 
 ---
 
