@@ -38,6 +38,7 @@ $env:DB_PORT = "3307"
 $env:DB_NAME = "neri"
 $env:DB_USER = "neri"
 $env:DB_PASSWORD = "change-me"
+$env:NODE_ENV = "development"
 $env:AUTH_MODE = "dev"
 $env:PHONE_HASH_PEPPER = "some-long-random-pepper"
 npm run migrate
@@ -65,13 +66,14 @@ $env:DB_PASSWORD = "change-me"
 npm test
 ```
 
-29 tests. The tenancy contract test walks every shipped endpoint as organisation
+34 tests. The tenancy contract test walks every shipped endpoint as organisation
 A against organisation B ids and asserts `404`, never `403`, never `200`.
 
 ## Honest status
 
 - Tests ran against a throwaway MySQL 8 on 3307, not Docker, because Docker
   Desktop's Linux engine returned a 500 and did not start.
-- Firebase sign in is a development placeholder. `AUTH_MODE` refuses to run as
-  `dev` in production, and `PHONE_HASH_PEPPER` is required in production.
+- Firebase sign in is a development placeholder. `AUTH_MODE` defaults to
+  `firebase`, `dev` is allowed only with `NODE_ENV=development` explicitly, and
+  `PHONE_HASH_PEPPER` is required in production.
 - Slice 4 (extraction) is not built. It is gated on twenty real contracts.

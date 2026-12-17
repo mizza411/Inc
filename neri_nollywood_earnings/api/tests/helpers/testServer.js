@@ -6,7 +6,9 @@
  * Environment must be set before any src module is required, because config.js
  * reads process.env at load time.
  */
-process.env.NODE_ENV = 'test';
+// Dev auth mode is allowed only with an explicit NODE_ENV=development
+// (config.js refuses it otherwise), so the harness sets that explicitly.
+process.env.NODE_ENV = 'development';
 process.env.AUTH_MODE = 'dev';
 process.env.DB_HOST = process.env.DB_HOST || '127.0.0.1';
 process.env.DB_PORT = process.env.DB_PORT || '3307';

@@ -10,7 +10,7 @@
 
 ## 1. Findings summary
 
-16 findings. One High, six Medium, six Low, three Informational. All are open. None was fixed in this pass, because this slice is review and write-up only.
+16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, so 15 remain open. Nothing was fixed during the review pass itself, because that slice was review and write-up only.
 
 | ID | Severity | Title | Area |
 |---|---|---|---|
@@ -31,12 +31,13 @@
 | F-15 | Info | Default `npm audit` fails on the mirror, official registry returns 0 vulnerabilities | Supply chain |
 | F-16 | Info | Document view is not logged and `ua_hash` is never populated | Audit trail |
 
-### F-01 (High) - Dev auth mode is the default when `NODE_ENV` is not exactly `production`
+### F-01 (High) - Dev auth mode is the default when `NODE_ENV` is not exactly `production` (fixed 17 Dec 2026)
 
 - **Evidence:** `api/src/config.js:11` sets `nodeEnv: process.env.NODE_ENV || 'development'`. Line 15 sets `authMode: (process.env.AUTH_MODE || 'dev')`. The guard at line 53 throws only when `authMode === 'dev'` **and** `nodeEnv === 'production'`. In dev mode, `api/src/auth/identify.js:82-86` accepts the caller-supplied `X-Dev-User` header as the identity.
 - **Risk:** a deployment where `NODE_ENV` is unset, misspelled (`prod`, `staging`), or set to anything other than the exact string `production`, and where `AUTH_MODE` is unset, boots in dev mode. In that state any caller becomes any user by sending `X-Dev-User: <firebase_uid>`. The guard is correct for the one combination it checks and fail-open for the realistic mistake of a missing or misspelled env file.
 - **What is already good:** with `NODE_ENV=production` and `AUTH_MODE` unset the app refuses to boot. With `AUTH_MODE=firebase` and no project id it refuses to boot. So the documented production setting is safe.
 - **Recommendation:** make the default fail closed. Default `authMode` to `firebase`, and allow `dev` only when `NODE_ENV === 'development'` explicitly (refuse dev mode for any other value, including unset). Two lines in `config.js`, one new config test.
+- **Fixed (17 Dec 2026):** `authMode` now defaults to `firebase`, and `dev` is refused unless `NODE_ENV` is explicitly `development`. The test harness sets `NODE_ENV=development` because it uses dev auth. Covered by `api/tests/config.test.js` (5 tests). `npm test` passes 34 of 34. `.env.example` and the README quickstart updated.
 
 ### F-02 (Medium) - Unknown-kid JWKS fetch has no cooldown and no timeout
 
@@ -252,6 +253,6 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 | 7a-ii | F-11 (the two missing tenancy probes) plus the auth and upload negative cases listed in the satellite |
 | 7c-i | Data protection draft, separate document |
 | 7d-i | F-09 proxy log note, F-12 headers at the proxy, F-13 one-hour token window, F-07 Firebase sign-up setting |
-| A small fix slice, if the owner approves | F-01 (two lines plus one test), F-02 (cooldown and timeout), F-05 (hop count), F-06 (default CORS origin) |
+| A small fix slice (F-01 done 17 Dec 2026) | F-02 (cooldown and timeout), F-05 (hop count), F-06 (default CORS origin) |
 
 F-01 is the one to fix before any non-local deployment. F-02, F-05 and F-06 are small and sit in the same files.

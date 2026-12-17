@@ -1,0 +1,72 @@
+'use strict';
+
+/**
+ * Config fail-closed checks. Phase 7b finding F-01.
+ *
+ * config.js reads process.env at load time, so each case runs in a short-lived
+ * child process with a clean environment and a working directory that holds no
+ * .env file.
+ */
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const CONFIG_PATH = path.resolve(__dirname, '..', 'src', 'config.js');
+const CLEARED_KEYS = ['NODE_ENV', 'AUTH_MODE', 'FIREBASE_PROJECT_ID', 'PHONE_HASH_PEPPER'];
+
+function runConfig(overrides) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'neri-config-test-'));
+  try {
+    const env = { ...process.env };
+    for (const key of CLEARED_KEYS) delete env[key];
+    Object.assign(env, overrides || {});
+
+    const script = `const { env } = require(${JSON.stringify(CONFIG_PATH)});
+process.stdout.write(JSON.stringify({ authMode: env.authMode, nodeEnv: env.nodeEnv }));`;
+
+    return spawnSync(process.execPath, ['-e', script], { cwd: dir, env, encoding: 'utf8' });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('config refuses to boot with no AUTH_MODE and no Firebase project id', () => {
+  const result = runConfig({});
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /AUTH_MODE=firebase requires FIREBASE_PROJECT_ID/);
+});
+
+test('config defaults AUTH_MODE to firebase', () => {
+  const result = runConfig({ FIREBASE_PROJECT_ID: 'demo-neri' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).authMode, 'firebase');
+});
+
+test('config refuses AUTH_MODE=dev unless NODE_ENV is explicitly development', () => {
+  for (const nodeEnv of [undefined, 'production', 'staging', 'test']) {
+    const overrides = { AUTH_MODE: 'dev' };
+    if (nodeEnv !== undefined) overrides.NODE_ENV = nodeEnv;
+    const result = runConfig(overrides);
+    assert.notEqual(result.status, 0, `expected refusal for NODE_ENV=${nodeEnv}`);
+    assert.match(result.stderr, /AUTH_MODE=dev requires NODE_ENV=development/);
+  }
+});
+
+test('config allows AUTH_MODE=dev only with NODE_ENV=development', () => {
+  const result = runConfig({ AUTH_MODE: 'dev', NODE_ENV: 'development' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).authMode, 'dev');
+});
+
+test('config still requires PHONE_HASH_PEPPER in production', () => {
+  const result = runConfig({
+    NODE_ENV: 'production',
+    AUTH_MODE: 'firebase',
+    FIREBASE_PROJECT_ID: 'demo-neri',
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /PHONE_HASH_PEPPER is required/);
+});

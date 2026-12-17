@@ -12,7 +12,7 @@ const env = {
   port: Number(process.env.PORT || 4000),
   appName: 'neri',
 
-  authMode: (process.env.AUTH_MODE || 'dev').toLowerCase(),
+  authMode: (process.env.AUTH_MODE || 'firebase').toLowerCase(),
   firebaseProjectId: process.env.FIREBASE_PROJECT_ID || '',
 
   // Server-side pepper for hashing phone numbers. Never a plain hash, because
@@ -48,11 +48,13 @@ const env = {
   trustProxy: bool(process.env.TRUST_PROXY, false),
 };
 
-// A development auth bypass must never reach production. Refuse to boot rather
-// than serve an unauthenticated contract vault.
-if (env.authMode === 'dev' && env.nodeEnv === 'production') {
+// A development auth bypass must never reach production, and it must not be
+// the default. Fail closed: dev mode is allowed only when NODE_ENV is set to
+// development explicitly, so a missing or misspelled env file cannot open the
+// vault through X-Dev-User.
+if (env.authMode === 'dev' && process.env.NODE_ENV !== 'development') {
   throw new Error(
-    'Refusing to start: AUTH_MODE=dev is not allowed when NODE_ENV=production.'
+    'Refusing to start: AUTH_MODE=dev requires NODE_ENV=development.'
   );
 }
 
