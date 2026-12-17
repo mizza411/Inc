@@ -66,7 +66,7 @@ $env:DB_PASSWORD = "change-me"
 npm test
 ```
 
-53 tests. The tenancy contract test walks every shipped endpoint as organisation
+64 tests. The tenancy contract test walks every shipped endpoint as organisation
 A against organisation B ids and asserts `404`, never `403`, never `200`.
 
 ## Honest status

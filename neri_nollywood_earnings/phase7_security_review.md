@@ -10,11 +10,11 @@
 
 ## 1. Findings summary
 
-16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, so 15 remain open. Nothing was fixed during the review pass itself, because that slice was review and write-up only.
+16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026 and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 14 remain open. Nothing was fixed during the review pass itself, because that slice was review and write-up only.
 
 | ID | Severity | Title | Area |
 |---|---|---|---|
-| F-01 | High | Dev auth mode is the default when `NODE_ENV` is not exactly `production` | Auth and config |
+| F-01 | High | Dev auth mode is the default when `NODE_ENV` is not exactly `production` (fixed 17 Dec 2026) | Auth and config |
 | F-02 | Medium | Unknown-kid JWKS fetch has no cooldown and no timeout | Auth |
 | F-03 | Medium | Uploads are buffered whole in memory and parsed before the cap helps | Upload |
 | F-04 | Medium | Rate limiter is in-memory, per process, and never evicts | Rate limiting |
@@ -24,7 +24,7 @@
 | F-08 | Low | Unhandled-error logging writes the whole error object | Logging |
 | F-09 | Low | Download token travels in the URL path | Download |
 | F-10 | Low | The phone pepper is reused for IP hashing | Crypto |
-| F-11 | Low | 2 of 12 org-scoped endpoints are not in the tenancy contract test | Tests |
+| F-11 | Low | 2 of 12 org-scoped endpoints are not in the tenancy contract test (fixed 17 Dec 2026) | Tests |
 | F-12 | Low | No security headers beyond CORS and nosniff on downloads | HTTP |
 | F-13 | Low | JWT checks: no `nbf`, no `iat` sanity, no revocation | Auth |
 | F-14 | Info | Lockfile resolves from `registry.npmmirror.com`, 86 of 86 entries carry sha512 integrity | Supply chain |
@@ -93,11 +93,12 @@
 - **Risk:** one key covers two kinds of value. The `ip:` prefix separates the inputs, but a leaked pepper exposes both. IP space is small enough to brute force with a known pepper.
 - **Recommendation:** derive per-purpose keys (for example HMAC the pepper with a label, or use two env values). Not urgent before the demo.
 
-### F-11 (Low) - 2 of 12 org-scoped endpoints are not in the tenancy contract test
+### F-11 (Low) - 2 of 12 org-scoped endpoints are not in the tenancy contract test (fixed 17 Dec 2026)
 
 - **Evidence:** `api/tests/tenancy.contract.test.js:61-74` probes 10 org paths plus the cross-user token case. The org-scoped routes are 12. Not probed: `POST /v1/orgs/:orgId/performers` (creating a performer inside another organisation) and `POST /v1/orgs/:orgId/documents/:docId/versions` (uploading a version to another organisation's document).
 - **Risk:** code review shows both sit behind `requireMembership` and both handlers scope by `req.org.id`, so there is no live hole. The risk is regression: a future refactor could break them without a red test.
 - **Recommendation:** add both probes. This is exactly row 7a-ii in the satellite, so it is already tracked.
+- **Fixed (17 Dec 2026):** both probes added to `api/tests/tenancy.contract.test.js` in 7a-ii. The contract test now probes all 12 org-scoped routes and expects 404 with the `not_found` code on each.
 
 ### F-12 (Low) - No security headers beyond CORS and nosniff on downloads
 
@@ -145,10 +146,10 @@ Guard shorthand: `I` = `requireIdentity`, `U` = `requireUser`, `M` = `requireMem
 | 6 | `POST /v1/orgs/:orgId/projects` | U, M, R(owner,admin) | owner, admin | 404 | 401 | Member gets 403 by design, the org is known to them |
 | 7 | `GET /v1/orgs/:orgId/projects/:projectId` | U, M | any member | 404 | 401 | Foreign project id returns 404 |
 | 8 | `GET /v1/orgs/:orgId/projects/:projectId/performers` | U, M | any member | 404 | 401 | Project scoped first, then cast scoped by `org_id` |
-| 9 | `POST /v1/orgs/:orgId/performers` | U, M, R(owner,admin,member) | any member | 404 | 401 | **Not in the contract test (F-11)** |
+| 9 | `POST /v1/orgs/:orgId/performers` | U, M, R(owner,admin,member) | any member | 404 | 401 | In the contract test since 17 Dec 2026 (F-11 fixed) |
 | 10 | `PATCH /v1/orgs/:orgId/performers/:performerId` | U, M, R(owner,admin) | owner, admin | 404 | 401 | Member gets 403 |
 | 11 | `POST /v1/orgs/:orgId/documents` | U, M, R(owner,admin,member), L(20) | any member | 404 | 401 | Upload |
-| 12 | `POST /v1/orgs/:orgId/documents/:docId/versions` | U, M, R(owner,admin,member), L(20) | any member | 404 | 401 | **Not in the contract test (F-11)** |
+| 12 | `POST /v1/orgs/:orgId/documents/:docId/versions` | U, M, R(owner,admin,member), L(20) | any member | 404 | 401 | In the contract test since 17 Dec 2026 (F-11 fixed) |
 | 13 | `GET /v1/orgs/:orgId/documents` | U, M | any member | 404 | 401 | Filters validated against `DOC_TYPES` |
 | 14 | `GET /v1/orgs/:orgId/documents/:docId` | U, M | any member | 404 | 401 | Metadata only, no bytes |
 | 15 | `POST /v1/orgs/:orgId/documents/:docId/download-token` | U, M, L(30) | any member | 404 | 401 | Issues a single-use token |
@@ -158,7 +159,7 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 
 **Why 403 on rows 6 and 10 is correct and not a leak:** the caller is already a confirmed member of that organisation, so telling them their role is too low reveals nothing they cannot already read from `GET /v1/me/organisations`. A non-member never reaches `requireRole`, because `requireMembership` answers 404 first.
 
-**Verified by test, not only by reading:** the contract test authenticates as organisation A and probes 10 of the 12 org-scoped paths with organisation B's identifiers, expecting 404 and the `not_found` code. It also covers a foreign project id inside the caller's own org, a list filter pointing at another org, a token issued to another user, an orphan user with no organisation, an unknown route, and a request with no credential. Result: 29 pass, 0 fail.
+**Verified by test, not only by reading:** the contract test authenticates as organisation A and probes all 12 org-scoped paths with organisation B's identifiers, expecting 404 and the `not_found` code. It also covers a foreign project id inside the caller's own org, a list filter pointing at another org, a token issued to another user, an orphan user with no organisation, an unknown route, and a request with no credential. Result: 29 pass, 0 fail at review time, 64 pass, 0 fail after 7a-i and 7a-ii on 17 Dec 2026.
 
 ---
 
@@ -193,10 +194,10 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 | Dev compose credentials are obvious placeholders | Pass | `change-me` and `root-only-local` in `docker-compose.yml` |
 | No tracked `.env`, `storage/`, `node_modules/`, or logs | Pass | `git ls-files neri_nollywood_earnings` shows none |
 | No secret in the four NERI commits | Pass | Scanned history for Google API keys, private key blocks, `sk-`, `ghp_`, `AKIA`, JWTs, and quoted secret assignments. 0 hits |
-| Dev auth refused in production | Pass, with F-01 | `config.js:53-57` |
-| Firebase mode needs a project id | Pass | `config.js:59-63` |
-| Production needs a phone pepper | Pass | `config.js:67-71` |
-| Fail-closed default | **Finding F-01** | `config.js:11, 15` |
+| Dev auth refused in production | Pass, fixed under F-01 | `config.js:55-59` |
+| Firebase mode needs a project id | Pass | `config.js:61-65` |
+| Production needs a phone pepper | Pass | `config.js:69-73` |
+| Fail-closed default | Pass, fixed under F-01 | `config.js:15, 55-59` |
 
 ---
 
@@ -250,9 +251,9 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 
 | Next row | Covers |
 |---|---|
-| 7a-ii | F-11 (the two missing tenancy probes) plus the auth and upload negative cases listed in the satellite |
+| 7a-ii (done 17 Dec 2026) | F-11 closed (both tenancy probes added) plus the auth and upload negative cases listed in the satellite |
 | 7c-i | Data protection draft, separate document |
 | 7d-i | F-09 proxy log note, F-12 headers at the proxy, F-13 one-hour token window, F-07 Firebase sign-up setting |
 | A small fix slice (F-01 done 17 Dec 2026) | F-02 (cooldown and timeout), F-05 (hop count), F-06 (default CORS origin) |
 
-F-01 is the one to fix before any non-local deployment. F-02, F-05 and F-06 are small and sit in the same files.
+F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-05 and F-06 are small and sit in the same files.

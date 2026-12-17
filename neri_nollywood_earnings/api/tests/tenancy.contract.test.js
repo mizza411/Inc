@@ -70,7 +70,11 @@ test('organisation A gets 404, never 403, for every organisation B path', async 
     ['GET', `/v1/orgs/${f.orgB}/documents/${docB}`],
     ['POST', `/v1/orgs/${f.orgB}/documents/${docB}/download-token`],
     ['GET', `/v1/orgs/${f.orgB}/projects/${f.projectB}/performers`],
+    ['POST', `/v1/orgs/${f.orgB}/performers`, { json: { display_name: 'Intruder' } }],
     ['PATCH', `/v1/orgs/${f.orgB}/performers/${performerB}`, { json: { display_name: 'Hijacked' } }],
+    ['POST', `/v1/orgs/${f.orgB}/documents/${docB}/versions`, { form: h.multipart({}, {
+      field: 'file', name: 'x.png', type: 'image/png', buffer: PNG_1PX,
+    }) }],
   ];
 
   const failures = [];
