@@ -57,3 +57,6 @@ Each prospect idea card must have a sibling `{slug}-funding.md` copied from [`FU
 | `wedding.md` | Wedding prospect, not started |
 | `wedding-digital-products.md` | Wedding digital products (e-invites, aso ebi, opt-in list), not started |
 | `fmcg-trading.md` | FMCG trading test, detergent first, not started |
+| `event-sponsorship-brokerage.md` | Event sponsorship brokerage for Abuja organisers, 20 per cent commission, not started |
+| `property-document-verification.md` | Human real-estate document check, no app, not started |
+| `neri-nollywood-rights.md` | Nollywood contract and rights records (NERI), not started |
