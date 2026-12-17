@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Wedding Invitation Template</title>
+<style>
+  :root {
+    --ink: #3a2f2a;
+    --soft: #6b5d52;
+    --line: #d8c9b0;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    color: var(--ink);
+    background: #f5f0e6;
+  }
+
+  header {
+    text-align: center;
+    padding: 28px 16px 10px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 28px;
+    letter-spacing: 1px;
+  }
+  header p {
+    margin: 6px 0 0;
+    color: var(--soft);
+    font-style: italic;
+  }
+
+  .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+
+  .panel {
+    flex: 1 1 320px;
+    min-width: 300px;
+  }
+
+  .card-panel {
+    flex: 1 1 360px;
+    min-width: 320px;
+  }
+
+  label {
+    display: block;
+    margin: 14px 0 4px;
+    font-size: 14px;
+    color: var(--soft);
+  }
+
+  input {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fffdf8;
+    color: var(--ink);
+  }
+  input:focus {
+    outline: none;
+    border-color: #b9924f;
+  }
+
+  .themes {
+    margin: 18px 0 6px;
+  }
+  .themes .swatches {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .swatch {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+  }
+  .swatch.active {
+    border-color: #3a2f2a;
+  }
+
+  button {
+    margin-top: 20px;
+    padding: 12px 20px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #b9924f;
+    color: #fff;
+  }
+  button:hover {
+    background: #a6823f;
+  }
+
+  .hint {
+    font-size: 13px;
+    color: var(--soft);
+    margin-top: 10px;
+  }
+
+  /* The invitation card preview */
+  .card {
+    padding: 36px 28px;
+    text-align: center;
+    border: 2px solid var(--line);
+    border-radius: 8px;
+    background: #fffdf8;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.06);
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .card .monogram {
+    font-size: 34px;
+    letter-spacing: 6px;
+    color: #b9924f;
+    margin-bottom: 8px;
+  }
+  .card .names {
+    font-size: 30px;
+    margin: 6px 0 2px;
+  }
+  .card .and {
+    font-size: 16px;
+    font-style: italic;
+    color: var(--soft);
+    margin: 2px 0 14px;
+  }
+  .card .when {
+    font-size: 20px;
+    margin: 14px 0 2px;
+  }
+  .card .line {
+    font-size: 16px;
+    color: var(--soft);
+    margin: 6px 0;
+  }
+  .card .divider {
+    width: 60px;
+    height: 1px;
+    background: var(--line);
+    margin: 16px auto;
+  }
+  .card .aso {
+    font-size: 15px;
+    margin: 12px 0 2px;
+  }
+  .card .hashtag {
+    font-size: 15px;
+    color: #b9924f;
+    margin-top: 10px;
+  }
+
+  /* Theme variants */
+  .theme-blush { background: #fdf2f4; border-color: #ecc8cf; }
+  .theme-blush .monogram, .theme-blush .hashtag { color: #c25b6e; }
+  .theme-royal { background: #eef1f9; border-color: #b9c3e4; color: #27325a; }
+  .theme-royal .monogram, .theme-royal .hashtag { color: #2c4a9c; }
+  .theme-royal .line, .theme-royal .and { color: #5a668f; }
+
+  .steps {
+    max-width: 1000px;
+    margin: 0 auto 40px;
+    padding: 0 16px;
+  }
+  .steps h2 {
+    font-size: 20px;
+  }
+  .steps ol {
+    color: var(--soft);
+    line-height: 1.7;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px 16px 40px;
+    font-size: 14px;
+    color: var(--soft);
+  }
+  footer .cta {
+    color: #b9924f;
+    font-style: italic;
+  }
+
+  /* Print: only the card */
+  @media print {
+    body * { visibility: hidden; }
+    .card, .card * { visibility: visible; }
+    .card {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      box-shadow: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Wedding Invitation Template</h1>
+  <p>Fill in your details, then save or screenshot to share on WhatsApp.</p>
+</header>
+
+<div class="wrap">
+  <div class="panel">
+    <label for="p1">Partner 1 name</label>
+    <input id="p1" value="Ada" autocomplete="off">
+
+    <label for="p2">Partner 2 name</label>
+    <input id="p2" value="Bola" autocomplete="off">
+
+    <label for="date">Wedding date</label>
+    <input id="date" value="Saturday, 12 June 2027" autocomplete="off">
+
+    <label for="time">Time</label>
+    <input id="time" value="2:00 PM" autocomplete="off">
+
+    <label for="venue">Venue</label>
+    <input id="venue" value="The Grand Hall, Ikeja" autocomplete="off">
+
+    <label for="aso">Aso ebi colour</label>
+    <input id="aso" value="Royal blue" autocomplete="off">
+
+    <label for="rsvp">RSVP phone number</label>
+    <input id="rsvp" value="0803 000 0000" autocomplete="off">
+
+    <label for="hashtag">Wedding hashtag</label>
+    <input id="hashtag" value="#AdaAndBola2027" autocomplete="off">
+
+    <div class="themes">
+      <span style="font-size:14px;color:var(--soft)">Card style</span>
+      <div class="swatches">
+        <div class="swatch active" data-theme="gold" style="background:#f5f0e6;border-color:#d8c9b0"></div>
+        <div class="swatch" data-theme="blush" style="background:#fdf2f4"></div>
+        <div class="swatch" data-theme="royal" style="background:#eef1f9"></div>
+      </div>
+    </div>
+
+    <button id="printBtn">Save as PDF / print</button>
+    <p class="hint">Tip: on a phone, use Print and choose "Save as PDF", or take a screenshot of the card.</p>
+  </div>
+
+  <div class="card-panel">
+    <div class="card" id="card">
+      <div class="monogram" id="mMonogram">A &amp; B</div>
+      <div class="names"><span id="mP1">Ada</span> &amp; <span id="mP2">Bola</span></div>
+      <div class="and">are getting married</div>
+      <div class="when" id="mDate">Saturday, 12 June 2027</div>
+      <div class="line" id="mTime">2:00 PM</div>
+      <div class="divider"></div>
+      <div class="line" id="mVenue">The Grand Hall, Ikeja</div>
+      <div class="aso">Aso ebi: <span id="mAso">Royal blue</span></div>
+      <div class="line">RSVP: <span id="mRsvp">0803 000 0000</span></div>
+      <div class="hashtag" id="mHashtag">#AdaAndBola2027</div>
+    </div>
+  </div>
+</div>
+
+<div class="steps">
+  <h2>How to use it</h2>
+  <ol>
+    <li>Type your names, date, venue, and the rest in the boxes.</li>
+    <li>Pick a card style.</li>
+    <li>Save as PDF or screenshot it, then share on WhatsApp.</li>
+  </ol>
+</div>
+
+<footer>
+  <p>Want more designs and a video version? <span class="cta">Reply BUY or visit our page.</span></p>
+</footer>
+
+<script>
+  var ids = ["p1","p2","date","time","venue","aso","rsvp","hashtag"];
+  var targets = {
+    "p1": "mP1",
+    "p2": "mP2",
+    "date": "mDate",
+    "time": "mTime",
+    "venue": "mVenue",
+    "aso": "mAso",
+    "rsvp": "mRsvp",
+    "hashtag": "mHashtag"
+  };
+
+  function update() {
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      var out = document.getElementById(targets[id]);
+      if (el && out) {
+        out.textContent = el.value;
+      }
+    });
+    var p1 = document.getElementById("p1").value.trim();
+    var p2 = document.getElementById("p2").value.trim();
+    var mono = document.getElementById("mMonogram");
+    if (mono) {
+      mono.textContent = (p1.charAt(0) || "A") + " & " + (p2.charAt(0) || "B");
+    }
+  }
+
+  ids.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("input", update);
+    }
+  });
+
+  var swatches = document.querySelectorAll(".swatch");
+  swatches.forEach(function (s) {
+    s.addEventListener("click", function () {
+      swatches.forEach(function (x) { x.classList.remove("active"); });
+      s.classList.add("active");
+      var card = document.getElementById("card");
+      card.classList.remove("theme-blush", "theme-royal");
+      var theme = s.getAttribute("data-theme");
+      if (theme === "blush") { card.classList.add("theme-blush"); }
+      if (theme === "royal") { card.classList.add("theme-royal"); }
+    });
+  });
+
+  document.getElementById("printBtn").addEventListener("click", function () {
+    window.print();
+  });
+</script>
+
+</body>
+</html>
