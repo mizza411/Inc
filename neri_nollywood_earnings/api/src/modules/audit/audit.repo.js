@@ -1,6 +1,6 @@
 'use strict';
 
-const { hmacHex } = require('../../lib/hash');
+const { hmacHex, deriveKey } = require('../../lib/hash');
 const { env } = require('../../config');
 const { ulid } = require('../../lib/ulid');
 const { query } = require('../../db');
@@ -35,7 +35,7 @@ async function appendAudit(conn, event) {
 
 function hashIp(ip) {
   if (!ip) return null;
-  return hmacHex(env.phonePepper, `ip:${ip}`);
+  return hmacHex(deriveKey(env.phonePepper, 'ip'), ip);
 }
 
 module.exports = { appendAudit, hashIp };

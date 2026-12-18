@@ -6,7 +6,7 @@ const { requireUser, requireMembership, requireRole } = require('../../auth/auth
 const { asyncHandler } = require('../../http/middleware');
 const { sendData, sendPage, readPaging } = require('../../http/respond');
 const { notFound, unprocessable } = require('../../http/errors');
-const { hmacHex } = require('../../lib/hash');
+const { hmacHex, deriveKey } = require('../../lib/hash');
 const { env } = require('../../config');
 const { appendAudit, hashIp } = require('../audit/audit.repo');
 const performers = require('./performers.repo');
@@ -42,7 +42,7 @@ function phoneParts(raw) {
   if (raw === undefined || raw === null || raw === '') return { phoneHash: null, phoneLast4: null };
   const digits = String(raw).replace(/[^\d]/g, '');
   if (digits.length < 7 || digits.length > 20) throw unprocessable('phone_invalid', { field: 'phone' });
-  return { phoneHash: hmacHex(env.phonePepper, digits), phoneLast4: digits.slice(-4) };
+  return { phoneHash: hmacHex(deriveKey(env.phonePepper, 'phone'), digits), phoneLast4: digits.slice(-4) };
 }
 
 router.get(

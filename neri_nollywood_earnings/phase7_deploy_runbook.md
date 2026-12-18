@@ -237,7 +237,7 @@ Run these in order. Each one catches a different failure.
 |---|---|---|
 | API alive | `Invoke-RestMethod http://127.0.0.1:4000/healthz` | `status: ok` |
 | Auth closed | `Invoke-WebRequest http://127.0.0.1:4000/v1/me` | 401 |
-| Tests green | `cd api; npm test` | 120 pass, 0 fail |
+| Tests green | `cd api; npm test` | 121 pass, 0 fail |
 | Sign in | open 5173, enter `demo-owner-a` | project list opens |
 | Create project | use the form | 201, project appears |
 | Add performer | add a cast row | 201, row appears |
@@ -335,6 +335,11 @@ These are the reasons this runbook is not a production recipe. Each one is alrea
 | Rate limiter | F-04 fixed 18 Dec 2026: bucket map swept of expired windows and capped at 10 000 keys | Still in memory and per process, so one API process only, or move to a shared store |
 | Backups | No job. 7d-ii is parked | No restore has been drilled |
 | NDPA registration and DPCO | 7c-ii is parked | Not ready for a paying customer |
+
+**Deployment security notes (F-09 and F-13).**
+
+- F-09: a download token travels in the URL path by design. It is 32 random bytes, single use, bound to user and document, with a 60-second TTL. Configure the reverse proxy access log to exclude `/v1/downloads/`, so a token is never written to a log file.
+- F-13: a Firebase ID token lasts one hour, and the API checks `iss`, `aud`, `sub`, and `exp`, not `nbf` or `iat`. A user disabled in the Firebase console stays valid until their token expires. Disabling the `app_user` row in MySQL takes effect on the next request because `resolveUser` reads it every time. No code change is needed for the demo.
 
 **Do not describe this as production ready until the rows for real Firebase sign-in, public sign-up, encryption at rest, retention, TLS, process manager, and log rotation are closed.**
 

@@ -87,7 +87,7 @@ $env:DB_PASSWORD = "change-me"
 npm test
 ```
 
-120 tests. The tenancy contract test walks every shipped endpoint as organisation
+121 tests. The tenancy contract test walks every shipped endpoint as organisation
 A against organisation B ids and asserts `404`, never `403`, never `200`.
 
 ## Honest status
@@ -108,20 +108,23 @@ A against organisation B ids and asserts `404`, never `403`, never `200`.
   sits on the data volume. Dev and test keys are fixed in source, so keep real
   data out of dev and test.
 - The security review (17 December 2026) is at `phase7_security_review.md`.
-  F-01, F-02, F-03, F-04, F-05, F-06, F-07, and F-08 were fixed on 17 and 18
-  December 2026, and F-11 was closed by the integration tests. 7 findings remain
-  open (4 Low, 3 Informational). `TRUST_PROXY` is an integer hop count from 0 to
-  10, default `0`, and refuses boolean or malformed values. `CORS_ORIGIN`
-  defaults to `http://localhost:5173` outside production, is required in
-  production, and never accepts `*`. The `X-Dev-*` headers are advertised only
-  in dev mode. Bootstrap creates an `app_user` row only from a pending
-  `user_invite` row and audits the creation. Uploads stream to a private temp
-  file and are parsed inside a small gate: `UPLOAD_MAX_BYTES` defaults to 10 MiB
-  and `UPLOAD_CONCURRENCY` to 2. The rate limiter bucket map is swept of expired
+  F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08, and F-10 were fixed on 17 and
+  18 December 2026, F-09 and F-13 were closed by runbook notes, and F-11 was
+  closed by the integration tests. 4 findings remain open (1 Low, 3
+  Informational). `TRUST_PROXY` is an integer hop count from 0 to 10, default
+  `0`, and refuses boolean or malformed values. `CORS_ORIGIN` defaults to
+  `http://localhost:5173` outside production, is required in production, and
+  never accepts `*`. The `X-Dev-*` headers are advertised only in dev mode.
+  Bootstrap creates an `app_user` row only from a pending `user_invite` row and
+  audits the creation. Uploads stream to a private temp file and are parsed
+  inside a small gate: `UPLOAD_MAX_BYTES` defaults to 10 MiB and
+  `UPLOAD_CONCURRENCY` to 2. The rate limiter bucket map is swept of expired
   windows and capped at 10 000 distinct keys. The unhandled-error handler logs a
-  fixed safe shape, never a MySQL error's bound values. The deploy runbook
-  records that the Firebase project must also disable public sign-up or create
-  accounts administratively.
+  fixed safe shape, never a MySQL error's bound values. Phone and IP hashing use
+  separate per-purpose keys derived from one pepper. The deploy runbook records
+  that the Firebase project must also disable public sign-up or create accounts
+  administratively, that a proxy access log must exclude `/v1/downloads/`, and
+  the one-hour Firebase token window.
 - The deploy runbook (18 December 2026) is at `phase7_deploy_runbook.md`. It
   covers the local stack only. Production is blocked on the gaps it lists, and
   the backup and restore drill (7d-ii) is parked because Docker Desktop's Linux

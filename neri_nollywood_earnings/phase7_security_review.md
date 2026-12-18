@@ -10,7 +10,7 @@
 
 ## 1. Findings summary
 
-16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02, F-03, F-04, F-05, F-06, F-07, and F-08 were fixed in follow-ups on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 7 remain open (4 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
+16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02, F-03, F-04, F-05, F-06, F-07, F-08, and F-10 were fixed in follow-ups on 18 December 2026, F-09 and F-13 were closed by runbook notes on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 4 remain open (1 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
 
 | ID | Severity | Title | Area |
 |---|---|---|---|
@@ -22,11 +22,11 @@
 | F-06 | Medium | CORS origin defaults to `*` and allows `X-Dev-User` (fixed 18 Dec 2026) | Config |
 | F-07 | Medium | Any verified identity can create an active `app_user` row on bootstrap (fixed 18 Dec 2026) | Auth and tenancy |
 | F-08 | Low | Unhandled-error logging writes the whole error object (fixed 18 Dec 2026) | Logging |
-| F-09 | Low | Download token travels in the URL path | Download |
-| F-10 | Low | The phone pepper is reused for IP hashing | Crypto |
+| F-09 | Low | Download token travels in the URL path (documented 18 Dec 2026) | Download |
+| F-10 | Low | The phone pepper is reused for IP hashing (fixed 18 Dec 2026) | Crypto |
 | F-11 | Low | 2 of 12 org-scoped endpoints are not in the tenancy contract test (fixed 17 Dec 2026) | Tests |
 | F-12 | Low | No security headers beyond CORS and nosniff on downloads | HTTP |
-| F-13 | Low | JWT checks: no `nbf`, no `iat` sanity, no revocation | Auth |
+| F-13 | Low | JWT checks: no `nbf`, no `iat` sanity, no revocation (documented 18 Dec 2026) | Auth |
 | F-14 | Info | Lockfile resolves from `registry.npmmirror.com`, 86 of 86 entries carry sha512 integrity | Supply chain |
 | F-15 | Info | Default `npm audit` fails on the mirror, official registry returns 0 vulnerabilities | Supply chain |
 | F-16 | Info | Document view is not logged and `ua_hash` is never populated | Audit trail |
@@ -93,12 +93,14 @@
 - **Evidence:** `api/src/modules/documents/documents.routes.js:267` returns `url: /v1/downloads/${token}`. The token is 32 random bytes (256 bits), stored only as a sha256 hash, single use, bound to user and document, 60-second TTL. The app itself does not log URLs.
 - **Risk:** a reverse proxy or access log that records paths can capture the token. Within 60 seconds, and only for the same authenticated user, so the practical impact is small.
 - **Recommendation:** keep the design. Note in the deploy runbook (7d-i) that proxy access logs must exclude `/v1/downloads/`, or move the token to a POST body later.
+- **Closed (18 Dec 2026):** the deploy runbook now records that a reverse proxy access log must exclude `/v1/downloads/`. No code change.
 
 ### F-10 (Low) - The phone pepper is reused for IP hashing
 
 - **Evidence:** `api/src/modules/audit/audit.repo.js:38` hashes the IP with `env.phonePepper` and a domain prefix `ip:`. `performers.routes.js:45` hashes phones with the same pepper. The dev fallback pepper is a hardcoded string (`config.js:73`), guarded in production.
 - **Risk:** one key covers two kinds of value. The `ip:` prefix separates the inputs, but a leaked pepper exposes both. IP space is small enough to brute force with a known pepper.
 - **Recommendation:** derive per-purpose keys (for example HMAC the pepper with a label, or use two env values). Not urgent before the demo.
+- **Fixed (18 Dec 2026):** `api/src/lib/hash.js` adds `deriveKey(pepper, label)`, an HMAC of the pepper with a `neri:<label>` tag. `api/src/modules/audit/audit.repo.js` `hashIp` now hashes under `deriveKey(env.phonePepper, 'ip')`, and `api/src/modules/performers/performers.routes.js` `phoneParts` hashes under `deriveKey(env.phonePepper, 'phone')`, so a leaked IP key cannot brute force a phone hash and vice versa. No new env value and no data migration are needed because no real contract data exists yet. Covered by a new test in `api/tests/hash.test.js` (deterministic, per-label, distinct from the pepper, and a value hashes differently under each key). `npm test` passes 121 of 121.
 
 ### F-11 (Low) - 2 of 12 org-scoped endpoints are not in the tenancy contract test (fixed 17 Dec 2026)
 
@@ -118,6 +120,7 @@
 - **Evidence:** `api/src/auth/identify.js:62-69` checks `iss`, `aud`, `sub` and `exp`, and verifies RS256 against Google's JWKS. It does not check `nbf`, does not reject an `iat` in the future, and does not call a revocation endpoint.
 - **Risk:** Firebase ID tokens last one hour. A user disabled in the Firebase console keeps a valid token until it expires. Disabling the `app_user` row in MySQL takes effect on the next request, because `resolveUser` reads the row every time (`authorize.js:25-38`). `nbf` is rarely used by Firebase tokens.
 - **Recommendation:** document the one-hour window in the runbook. Optionally check `auth_time` later if a sensitive action needs a fresh login. No change needed now.
+- **Closed (18 Dec 2026):** the deploy runbook now records the one-hour token window and that disabling the `app_user` row takes effect on the next request. No code change.
 
 ### F-14 (Info) - Lockfile resolves from `registry.npmmirror.com`
 
@@ -166,7 +169,7 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 
 **Why 403 on rows 6 and 10 is correct and not a leak:** the caller is already a confirmed member of that organisation, so telling them their role is too low reveals nothing they cannot already read from `GET /v1/me/organisations`. A non-member never reaches `requireRole`, because `requireMembership` answers 404 first.
 
-**Verified by test, not only by reading:** the contract test authenticates as organisation A and probes all 12 org-scoped paths with organisation B's identifiers, expecting 404 and the `not_found` code. It also covers a foreign project id inside the caller's own org, a list filter pointing at another org, a token issued to another user, an orphan user with no organisation, an unknown route, and a request with no credential. Result: 29 pass, 0 fail at review time, 64 pass, 0 fail after 7a-i and 7a-ii on 17 Dec 2026, 112 pass, 0 fail after the F-03 fix on 18 Dec 2026, 118 pass, 0 fail after the F-04 fix on 18 Dec 2026, 120 pass, 0 fail after the F-08 fix on 18 Dec 2026.
+**Verified by test, not only by reading:** the contract test authenticates as organisation A and probes all 12 org-scoped paths with organisation B's identifiers, expecting 404 and the `not_found` code. It also covers a foreign project id inside the caller's own org, a list filter pointing at another org, a token issued to another user, an orphan user with no organisation, an unknown route, and a request with no credential. Result: 29 pass, 0 fail at review time, 64 pass, 0 fail after 7a-i and 7a-ii on 17 Dec 2026, 112 pass, 0 fail after the F-03 fix on 18 Dec 2026, 118 pass, 0 fail after the F-04 fix on 18 Dec 2026, 120 pass, 0 fail after the F-08 fix on 18 Dec 2026, 121 pass, 0 fail after the F-10 fix on 18 Dec 2026.
 
 ---
 
@@ -263,4 +266,4 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 | 7d-i (done 18 Dec 2026) | F-09 proxy log note, F-12 headers at the proxy, F-13 one-hour token window, and the F-07 Firebase sign-up setting recorded; the API-side F-07 invite gate was fixed separately on 18 Dec 2026 |
 | A small fix slice (F-01 done 17 Dec 2026, F-02, F-03, F-04, F-05, F-06, and F-07 done 18 Dec 2026) | All seven config, auth, upload, and rate-limit follow-ups fixed |
 
-F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-03, F-04, F-05, F-06, F-07, and F-08 are fixed too. No Medium findings remain open. The remaining findings are the four Low (F-09, F-10, F-12, F-13) and three Informational (F-14, F-15, F-16).
+F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-03, F-04, F-05, F-06, F-07, F-08, and F-10 are fixed too, and F-09 and F-13 are closed by runbook notes. No Medium findings remain open. The one remaining Low is F-12 (no security headers), which stays deferred until a real deploy, and the three Informational findings are F-14, F-15, and F-16.
