@@ -81,3 +81,7 @@ A against organisation B ids and asserts `404`, never `403`, never `200`.
   `phase7_data_protection_review.md`. It records 11 findings, and its two launch
   blockers are D-01 (contract bytes and the database are not encrypted at rest)
   and D-02 (retention is a proposal that no job enforces).
+- The deploy runbook (18 December 2026) is at `phase7_deploy_runbook.md`. It
+  covers the local stack only. Production is blocked on the gaps it lists, and
+  the backup and restore drill (7d-ii) is parked because Docker Desktop's Linux
+  engine returns HTTP 500.

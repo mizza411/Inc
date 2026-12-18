@@ -1,0 +1,301 @@
+# Phase 7d-i - Deploy runbook (slices 1 to 3)
+
+**Pass date:** 18 December 2026
+**Scope:** how to stand up what is built, how the migrate and seed steps behave, and what a restore requires. Written against the actual files in `neri_nollywood_earnings/api` and `neri_nollywood_earnings/web`, not against a design.
+**Out of scope:** a hosted cloud provider, a real domain, TLS termination, the backup drill (7d-ii, parked because Docker Desktop's Linux engine returns HTTP 500), and slices 4 to 6 which are not built.
+**Nature of this document:** an operational runbook for a local or single-host deploy. It is not a production readiness certificate. Section 12 lists what still blocks a real host.
+
+---
+
+## 1. Environments
+
+Only two environments exist today: local dev and the test schema. There is no demo host and no production host. The table says what each one is and what a production one would need.
+
+| Setting | Local dev | Test | Production (not built) |
+|---|---|---|---|
+| `NODE_ENV` | `development` | `development` (the harness sets it) | `production` |
+| `AUTH_MODE` | `dev` | `dev` | `firebase` |
+| `FIREBASE_PROJECT_ID` | empty | empty | required, real project |
+| `PHONE_HASH_PEPPER` | any local string | dev fallback | required, from a secret store |
+| Database | `neri` on `127.0.0.1:3307` | `neri_test` on the same server | managed MySQL 8 with TLS |
+| Storage root | `api/storage` | `storage-test` | encrypted volume, or an S3 adapter |
+| `CORS_ORIGIN` | `*` (default) | `*` | the exact web origin |
+| `TRUST_PROXY` | `0` | `0` | `1` only behind a known proxy with a hop count |
+| Web | Vite dev server on 5173 with a proxy | not used | static build behind the same origin or a proxy |
+| TLS | none | none | required at the proxy |
+| Backup | none | none | daily dump plus storage, restore tested |
+| Real sign-in | no, dev identity placeholder | no | Firebase sign-in in the web shell, not built |
+
+The fail-closed rules in `api/src/config.js` are part of the environment contract:
+
+- `AUTH_MODE=dev` refuses to boot unless `NODE_ENV` is exactly `development` (`config.js:55-59`).
+- `AUTH_MODE=firebase` refuses to boot with no `FIREBASE_PROJECT_ID` (`config.js:61-65`).
+- `NODE_ENV=production` refuses to boot with no `PHONE_HASH_PEPPER` (`config.js:69-73`).
+
+A deploy that skips one of these does not start. That is deliberate, and it is the one thing the runbook must not work around.
+
+**The compose file is a development stack.** `api/docker-compose.yml` sets `NODE_ENV=development`, `AUTH_MODE=dev`, and literal passwords (`change-me`, `root-only-local`). The API image itself sets `NODE_ENV=production`, and compose overrides it. Do not deploy the compose file as production.
+
+---
+
+## 2. Prerequisites
+
+- Node 20 or newer. The API `package.json` requires `>=20`.
+- npm.
+- MySQL 8, reachable on port 3307 for the local stack. The code defaults to 3307 (`config.js:24`), not 3306, so it does not clash with an existing MySQL on this PC.
+- Docker Desktop only if you use the compose MySQL. The drill for backups is parked because its Linux engine returned HTTP 500, so do not assume it is up.
+- A free port 4000 for the API and 5173 for the Vite dev server.
+
+---
+
+## 3. First deploy, step by step
+
+These steps are for the local stack. Section 12 says why they are not a production recipe.
+
+**Step 1. Get the code and install the API.**
+
+```
+cd neri_nollywood_earnings\api
+npm install
+```
+
+**Step 2. Create the databases.**
+
+Either start the compose MySQL:
+
+```
+docker compose up -d mysql
+```
+
+Or, on an existing MySQL 8, run `api/docker/init/01-databases.sql` once as root. It creates `neri` and `neri_test` with `utf8mb4` and grants the `neri` user on both.
+
+**Step 3. Write the environment.**
+
+Copy `api/.env.example` to `api/.env` and set the values. `.env` is gitignored and must never be committed.
+
+```
+NODE_ENV=development
+PORT=4000
+AUTH_MODE=dev
+FIREBASE_PROJECT_ID=
+DB_HOST=127.0.0.1
+DB_PORT=3307
+DB_USER=neri
+DB_PASSWORD=change-me
+DB_NAME=neri
+DB_POOL=10
+STORAGE_DRIVER=local
+STORAGE_ROOT=storage
+UPLOAD_MAX_BYTES=26214400
+UPLOAD_MAX_PAGES=120
+DOWNLOAD_TOKEN_TTL=60
+TRUST_PROXY=0
+```
+
+For a local demo, also set `PHONE_HASH_PEPPER` to a long random string. Without it the code falls back to `dev-only-pepper-not-for-production` (`config.js:75`), which is fine only for test data.
+
+**Step 4. Migrate.**
+
+```
+npm run migrate
+```
+
+First run prints `migrations applied: 001_init.sql`. Later runs print `migrations: nothing to apply`. Section 4 explains what this step does and where it can hurt.
+
+**Step 5. Seed, demo only.**
+
+```
+npm run seed
+```
+
+Expected output: `seed: two organisations and one project each are present`. Section 5 explains why this must not run on a host that holds real data.
+
+**Step 6. Start the API.**
+
+```
+npm start
+```
+
+Expected output: `neri api listening on 4000 (development, auth=dev)`. The server checks the database before it listens (`server.js:13-19`), so a refused boot means the database is unreachable, not that the port is busy.
+
+**Step 7. Build or run the web.**
+
+For development:
+
+```
+cd ..\web
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` and sign in with `demo-owner-a` or `demo-owner-b`.
+
+For a static build:
+
+```
+npm run build
+```
+
+That writes `web/dist`. Section 6 says what the static host must also do, because the client uses relative URLs.
+
+---
+
+## 4. The migrate step
+
+`api/scripts/migrate.js` is a minimal forward-only migrator.
+
+- It creates `schema_migration (name, applied_at)` if it is missing.
+- It reads every `.sql` file in `api/migrations`, sorts by filename, and skips a file already recorded.
+- It splits a file into statements on `;` after dropping lines that start with `--`.
+- It runs the statements one at a time, then records the filename.
+
+Rules that follow from that design:
+
+1. **Name new files in order.** `002_...sql`, `003_...sql`. Sorting is lexical, so `10_...` would come before `2_...`. Use zero-padded numbers.
+2. **No down migration exists, on purpose.** A contract vault should not carry a command that drops a table. Rollback is a restore or a new forward migration (section 10).
+3. **There is no transaction around the DDL.** MySQL auto-commits DDL, so a failure halfway through a file can leave some objects created and the filename unrecorded. The fix is not to rerun blindly, because `CREATE TABLE` will fail with "already exists". Restore from the pre-migrate dump, correct the file, and run again.
+4. **Take a dump before every migrate on a host with real data.** Section 9 gives the command. This is the single most important operational rule in this document.
+5. **Avoid semicolons inside strings and avoid triggers or procedures in a migration** unless the splitter is upgraded. The splitter does not understand quoting or `DELIMITER`.
+6. **Do not reorder statements in `001_init.sql`.** It creates the circular `document.current_version_id` reference with an `ALTER` after both tables exist. Reordering breaks it.
+
+`001_init.sql` creates 12 tables: `app_user`, `organisation`, `org_member`, `performer`, `project`, `project_performer`, `document`, `document_version`, `document_access_log`, `audit_event`, `download_token`, and `schema_migration` is added by the migrator itself.
+
+---
+
+## 5. The seed step
+
+`api/scripts/seed.js` creates:
+
+- Two users, `demo-owner-a` (Tunde Adeyemi) and `demo-owner-b` (Bola Okonkwo), both with `@example.test` emails.
+- Two organisations, Sunrise Pictures and Lagos Frame Works, both `production`.
+- One owner membership each.
+- One project each, named `<org> - Demo Feature`.
+
+It is idempotent. Running it twice changes nothing, because it looks up the user by `firebase_uid`, the organisation by name, and the project by org and title.
+
+It does **not** create performers or documents. The demo adds those by hand through the web shell.
+
+**Do not run the seed on a host that holds real data.** It creates active users with known uids. In dev auth mode, anyone who knows `demo-owner-a` can act as that user. In firebase mode the uid will not match a real Firebase subject, but the rows still exist and pollute counts. The seed belongs to the local demo only.
+
+---
+
+## 6. Serving the web
+
+The client calls relative paths such as `/v1/me` (`web/src/api.js:86`). That means the web and the API must be same origin, or the static host must proxy `/v1` and `/healthz` to the API.
+
+- In development, Vite does that proxy (`web/vite.config.js:10-13`).
+- In a static build, the repo has no server config. The deploy must add a rewrite or proxy rule. If it does not, every API call lands on the static host and returns 404, and the app looks broken while the API is healthy.
+- The alternative is to set `CORS_ORIGIN` to the web origin and change the client base URL. That is a code change, not a deploy step, and it is not built.
+
+Do not serve `web/dist` alone and call it deployed.
+
+---
+
+## 7. Health and smoke after deploy
+
+Run these in order. Each one catches a different failure.
+
+| Check | Command | Expected |
+|---|---|---|
+| API alive | `Invoke-RestMethod http://127.0.0.1:4000/healthz` | `status: ok` |
+| Auth closed | `Invoke-WebRequest http://127.0.0.1:4000/v1/me` | 401 |
+| Tests green | `cd api; npm test` | 64 pass, 0 fail |
+| Sign in | open 5173, enter `demo-owner-a` | project list opens |
+| Create project | use the form | 201, project appears |
+| Add performer | add a cast row | 201, row appears |
+| Upload | upload a small PDF | 201, status `uploaded` |
+| Download once | click download | file saves |
+| Download again | reuse the same link | 404 `download_token_invalid` |
+| Other tenant | open the other org's URL with this identity | 404, never 403 |
+
+The last two are the product promise. If either one returns 200, stop and fix it before showing the demo.
+
+---
+
+## 8. What a restore requires
+
+A restore is two artifacts from the same point in time, not one.
+
+1. **A MySQL dump** of `neri`.
+2. **The storage archive** of `api/storage`, or the same tree from the storage volume.
+
+If the dump is newer than the storage archive, rows point at files that do not exist. If the storage is newer than the dump, there are files no row points at. Either mismatch is a failed restore, even when both commands exit 0.
+
+**Backup commands (proposal, no job exists in the repo):**
+
+```
+mysqldump -h 127.0.0.1 -P 3307 -u neri -p --single-transaction --routines --triggers neri > neri_20261218.sql
+Compress-Archive -Path api\storage -DestinationPath neri_storage_20261218.zip
+```
+
+Use the same timestamp in both names. Keep 7 daily and 4 weekly, stored off the machine and encrypted. That count is a proposal, not a legal requirement.
+
+**Restore commands:**
+
+```
+mysql -h 127.0.0.1 -P 3307 -u neri -p -e "DROP DATABASE IF EXISTS neri; CREATE DATABASE neri CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;"
+mysql -h 127.0.0.1 -P 3307 -u neri -p neri < neri_20261218.sql
+Expand-Archive -Path neri_storage_20261218.zip -DestinationPath api -Force
+cd api
+npm run migrate
+npm start
+```
+
+The dump includes `schema_migration`, so `npm run migrate` only applies files newer than the dump. That is the catch-up step, and it is safe to run.
+
+**Verify the restore before calling it done:**
+
+```
+mysql -N -B -h 127.0.0.1 -P 3307 -u neri -p neri -e "SELECT COUNT(*) FROM app_user; SELECT COUNT(*) FROM organisation; SELECT COUNT(*) FROM document; SELECT COUNT(*) FROM document_version;"
+```
+
+Then check that every version row has a file:
+
+```
+$keys = mysql -N -B -h 127.0.0.1 -P 3307 -u neri -p neri -e "SELECT storage_key FROM document_version;"
+$missing = $keys | Where-Object { -not (Test-Path (Join-Path "api" $_)) }
+$missing
+```
+
+An empty `$missing` is the pass. Then run one download end to end.
+
+**Download tokens after a restore.** `download_token` rows in the dump are already used or expired in normal operation. They are harmless. A token issued just before the backup can still be redeemed after the restore until its 60-second TTL passes. If that matters, truncate the table after the restore. It is not a data loss, because tokens are single use and short lived.
+
+**Failure mode to know.** The download route marks the token used before it opens the file stream (`documents.repo.js:183`). If the file is missing, the user gets a broken response and the token is spent, so they must request a new one. That is why the file check above comes before the smoke download.
+
+---
+
+## 9. Rollback
+
+- **Schema:** there is no down migration. Rollback is the pre-migrate dump (section 8), or a new forward migration that reverses the change.
+- **App:** redeploy the previous commit or image. Keep the schema backward compatible for one release, because the old app may run against the new schema during a restart. Expand first, contract later.
+- **Data:** a restore loses everything written after the dump. Say the dump timestamp out loud before restoring, and get the owner's yes. A restore is destructive and is not a routine step.
+
+---
+
+## 10. Production gaps
+
+These are the reasons this runbook is not a production recipe. Each one is already tracked, and none was fixed in this pass.
+
+| Item | State | Consequence |
+|---|---|---|
+| Real Firebase sign-in in the web shell | Not built. `web/src/pages/SignIn.jsx` is a dev placeholder | A real user cannot sign in |
+| Encryption at rest | D-01 in `phase7_data_protection_review.md` | Contract bytes and the database are plain |
+| Retention and deletion | D-02 and D-03 | A published retention notice would be false |
+| TLS | Not in the repo | Traffic is plain without a proxy |
+| Process manager and restart policy | Not in the repo. Compose has no `restart:` | The API stays down after a crash |
+| Log rotation | None. Console only | Disk fills, and there is no retained log |
+| CORS | F-06, default `*` | Any origin can call the API from a browser |
+| `trust proxy` | F-05, default false | Wrong client IP if set blindly, missing proxy IP if not set behind one |
+| JWKS fetch | F-02, no timeout or cooldown | A Google outage can stall every firebase request |
+| Rate limiter | F-04, in memory and per process | One API process only, or move to a shared store |
+| Backups | No job. 7d-ii is parked | No restore has been drilled |
+| NDPA registration and DPCO | 7c-ii is parked | Not ready for a paying customer |
+
+**Do not describe this as production ready until the first six rows are closed.**
+
+---
+
+## 11. Done when
+
+The runbook names the environment separation, the migrate step with its failure behaviour, the seed step with its demo-only limit, and what a restore requires, including the storage and database pair and the file check. This document does all four. 7d-ii remains parked until Docker Desktop's Linux engine works and a real drill can run.
