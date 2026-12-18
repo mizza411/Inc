@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import queue
+import sys
 import threading
 import tkinter as tk
 from pathlib import Path
@@ -332,6 +333,24 @@ class HubWindow(tk.Toplevel):
             command=lambda: self._run_item({"label": "Inc workspace", "action": "folder", "path": "."}),
         ).pack(fill="x")
 
+        hide_btn = tk.Button(
+            sidebar,
+            text="Hide",
+            bg=SIDEBAR_BG,
+            fg=SIDEBAR_FG,
+            activebackground=SIDEBAR_ACTIVE,
+            activeforeground="#ffffff",
+            relief="flat",
+            anchor="w",
+            padx=16,
+            pady=8,
+            font=("Segoe UI", 9),
+            cursor="hand2",
+            command=self._handle_close,
+        )
+        hide_btn.pack(fill="x", side="bottom")
+        self._attach_hover_label(hide_btn, "Hide this window and keep the tray running")
+
         # Content area with scroll
         content_outer = tk.Frame(self, bg=CONTENT_BG)
         content_outer.grid(row=0, column=1, sticky="nsew", padx=0, pady=0)
@@ -640,7 +659,31 @@ class HubWindow(tk.Toplevel):
         if self._on_close:
             self._on_close()
         else:
-            self.withdraw()
+            try:
+                self.withdraw()
+            except tk.TclError:
+                return
+        self._show_hide_toast()
+
+    def _show_hide_toast(self) -> None:
+        try:
+            pr = Path(r"C:\dev\project_reminder")
+            if pr.is_dir() and str(pr) not in sys.path:
+                sys.path.insert(0, str(pr))
+            from tray_close_banner import show_minimize_to_tray_banner
+
+            shown = show_minimize_to_tray_banner(
+                "Inc Launcher",
+                restore_hint=(
+                    "Minimized to system tray. Right-click the tray icon to open the hub again."
+                ),
+                parent_tk=self,
+                mode="auto",
+            )
+            if not shown:
+                logger.info("Inc Launcher hide toast was not shown")
+        except Exception:
+            logger.exception("Inc Launcher hide toast failed")
 
 
 _hub_controller: HubController | None = None
