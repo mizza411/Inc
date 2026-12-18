@@ -10,7 +10,7 @@
 
 ## 1. Findings summary
 
-16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02, F-05, and F-06 were fixed in follow-ups on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 11 remain open (3 Medium, 5 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
+16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02, F-05, F-06, and F-07 were fixed in follow-ups on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 10 remain open (2 Medium, 5 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
 
 | ID | Severity | Title | Area |
 |---|---|---|---|
@@ -20,7 +20,7 @@
 | F-04 | Medium | Rate limiter is in-memory, per process, and never evicts | Rate limiting |
 | F-05 | Medium | `trust proxy` true trusts every hop when enabled (fixed 18 Dec 2026) | Config and rate limiting |
 | F-06 | Medium | CORS origin defaults to `*` and allows `X-Dev-User` (fixed 18 Dec 2026) | Config |
-| F-07 | Medium | Any verified identity can create an active `app_user` row on bootstrap | Auth and tenancy |
+| F-07 | Medium | Any verified identity can create an active `app_user` row on bootstrap (fixed 18 Dec 2026) | Auth and tenancy |
 | F-08 | Low | Unhandled-error logging writes the whole error object | Logging |
 | F-09 | Low | Download token travels in the URL path | Download |
 | F-10 | Low | The phone pepper is reused for IP hashing | Crypto |
@@ -72,11 +72,12 @@
 - **Recommendation:** default `CORS_ORIGIN` to the web origin (`http://localhost:5173` in dev), require an explicit value in production, and allow the `X-Dev-*` headers only in dev mode.
 - **Fixed (18 Dec 2026):** `api/src/config.js` defaults `CORS_ORIGIN` to `http://localhost:5173` outside production, requires an explicit exact `http(s)` origin in production, and refuses `*`, paths, trailing slashes, and non-origin values. `api/src/app.js` advertises `X-Dev-User`, `X-Dev-Email`, and `X-Dev-Name` only when `AUTH_MODE=dev`, keeps `Access-Control-Allow-Origin` a single configured origin, and still never sets `Access-Control-Allow-Credentials`. Covered by `api/tests/config.test.js` (4 new tests) and new `api/tests/cors.test.js` (2 tests). `npm test` passes 98 of 98. `.env.example` documents `CORS_ORIGIN`.
 
-### F-07 (Medium) - Any verified identity can create an active `app_user` row on bootstrap
+### F-07 (Medium) - Any verified identity can create an active `app_user` row on bootstrap (fixed 18 Dec 2026)
 
 - **Evidence:** `api/src/modules/orgs/orgs.routes.js:17-37`. `POST /session/bootstrap` creates a row with `status = 'active'` on first sight of any verified identity. It never creates an organisation, which honours Phase 5 refusal 12. There is no invitation check, no rate limit, and no audit row for the creation.
 - **Risk:** if the Firebase project allows public sign-up (email and password is on by default), anyone who registers obtains a token and a row. They see nothing because they have no membership, and every org path returns 404. The table still grows without bound, and "the first twenty organisations provisioned by hand" depends on a Firebase console setting that is not in this repo and not asserted anywhere.
 - **Recommendation:** disable public sign-up in Firebase (allowlist or admin-only creation), or gate bootstrap on a pre-provisioned invite list. Record the Firebase setting in the deploy runbook (7d-i). Add an audit event on user creation.
+- **Fixed (18 Dec 2026):** `api/migrations/002_user_invite.sql` adds `user_invite` (normalised email, optional note, created_at, consumed_at, consumed_by, with an email-and-consumed_at index). `POST /v1/session/bootstrap` now keeps the existing active-user path, and creates a new `app_user` row only when the verified identity's lowercased email matches an unconsumed invite. The transaction locks the user row and one pending invite with `SELECT ... FOR UPDATE`, consumes that invite (`consumed_at`, `consumed_by`), and writes one `audit_event` with `entity_type = 'app_user'`, `action = 'user.bootstrap_created'`, and the hashed IP (`hashIp`). A verified identity with no pending invite, or with no email, gets `403 forbidden` with `message_key = 'invite_required'`; a consumed invite stays in the table for audit and cannot be reused. A new operator script `api/scripts/invite.js` (`npm run invite -- add <email> [note]`, `list`, `revoke <email>`) provisions and lists pending invites. The web shell renders `invite_required` in `web/src/api.js` and its sign-in copy says an account may not be provisioned yet. Covered by new `api/tests/bootstrap.test.js` (6 tests: uninvited refusal with no user or audit row, no-email refusal, case-insensitive invite consumption with audit and repeat bootstrap `created: false`, consumed invite not reusable by a second identity, existing provisioned user still works, and CLI add/list/revoke) plus updated bootstrap fixtures in `api/tests/integration.gaps.test.js` and `api/tests/tenancy.contract.test.js`. `npm test` passes 104 of 104. The deploy runbook records the Firebase console requirement to disable public sign-up or create accounts administratively, because that setting lives outside the repo.
 
 ### F-08 (Low) - Unhandled-error logging writes the whole error object
 
@@ -141,7 +142,7 @@ Guard shorthand: `I` = `requireIdentity`, `U` = `requireUser`, `M` = `requireMem
 
 | # | Endpoint | Guards | Allowed | Stranger | No credential | Notes |
 |---|---|---|---|---|---|---|
-| 1 | `POST /v1/session/bootstrap` | I | any verified identity | n/a | 401 | Creates an active user row (F-07) |
+| 1 | `POST /v1/session/bootstrap` | I | existing active user, or verified identity with a pending invite | 403 `invite_required` | 401 | Creates an active user only from a pending invite and audits it (F-07 fixed 18 Dec 2026) |
 | 2 | `GET /v1/me` | U | any provisioned user | n/a | 401 | Returns own id, name, email |
 | 3 | `GET /v1/me/organisations` | U | any user | n/a | 401 | Filtered by active membership and active org |
 | 4 | `GET /v1/orgs/:orgId` | U, M | owner, admin, member | 404 | 401 | 404 comes from `requireMembership` |
@@ -162,7 +163,7 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 
 **Why 403 on rows 6 and 10 is correct and not a leak:** the caller is already a confirmed member of that organisation, so telling them their role is too low reveals nothing they cannot already read from `GET /v1/me/organisations`. A non-member never reaches `requireRole`, because `requireMembership` answers 404 first.
 
-**Verified by test, not only by reading:** the contract test authenticates as organisation A and probes all 12 org-scoped paths with organisation B's identifiers, expecting 404 and the `not_found` code. It also covers a foreign project id inside the caller's own org, a list filter pointing at another org, a token issued to another user, an orphan user with no organisation, an unknown route, and a request with no credential. Result: 29 pass, 0 fail at review time, 64 pass, 0 fail after 7a-i and 7a-ii on 17 Dec 2026.
+**Verified by test, not only by reading:** the contract test authenticates as organisation A and probes all 12 org-scoped paths with organisation B's identifiers, expecting 404 and the `not_found` code. It also covers a foreign project id inside the caller's own org, a list filter pointing at another org, a token issued to another user, an orphan user with no organisation, an unknown route, and a request with no credential. Result: 29 pass, 0 fail at review time, 64 pass, 0 fail after 7a-i and 7a-ii on 17 Dec 2026, 104 pass, 0 fail after the F-07 fix on 18 Dec 2026.
 
 ---
 
@@ -256,7 +257,7 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 |---|---|
 | 7a-ii (done 17 Dec 2026) | F-11 closed (both tenancy probes added) plus the auth and upload negative cases listed in the satellite |
 | 7c-i | Data protection draft, separate document |
-| 7d-i | F-09 proxy log note, F-12 headers at the proxy, F-13 one-hour token window, F-07 Firebase sign-up setting |
-| A small fix slice (F-01 done 17 Dec 2026, F-02, F-05, and F-06 done 18 Dec 2026) | All four config and auth follow-ups fixed |
+| 7d-i (done 18 Dec 2026) | F-09 proxy log note, F-12 headers at the proxy, F-13 one-hour token window, and the F-07 Firebase sign-up setting recorded; the API-side F-07 invite gate was fixed separately on 18 Dec 2026 |
+| A small fix slice (F-01 done 17 Dec 2026, F-02, F-05, F-06, and F-07 done 18 Dec 2026) | All five config and auth follow-ups fixed |
 
-F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-05, and F-06 are fixed too. The remaining Medium findings are F-03 (upload buffering), F-04 (in-memory rate limiter), and F-07 (bootstrap sign-up gate).
+F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-05, F-06, and F-07 are fixed too. The remaining Medium findings are F-03 (upload buffering) and F-04 (in-memory rate limiter).

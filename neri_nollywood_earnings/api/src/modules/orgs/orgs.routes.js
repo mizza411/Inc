@@ -1,18 +1,23 @@
 'use strict';
 
 const express = require('express');
-const { query } = require('../../db');
+const { query, withTransaction } = require('../../db');
 const { ulid } = require('../../lib/ulid');
 const { requireIdentity, requireUser, requireMembership } = require('../../auth/authorize');
 const { asyncHandler } = require('../../http/middleware');
 const { sendData } = require('../../http/respond');
+const { forbidden, unauthenticated } = require('../../http/errors');
+const { appendAudit, hashIp } = require('../audit/audit.repo');
 
 const router = express.Router();
 
 /**
  * POST /session/bootstrap
- * Map a verified identity to a local user row. Creates a user on first sight.
- * Never creates an organisation. Phase 5, refusal 12.
+ * Map a verified identity to a local user row. An existing active user is
+ * returned and their last_seen_at is updated. A new user is created only when
+ * their email matches a pending user_invite row, and the user creation is
+ * audited. Never creates an organisation. Phase 5, refusal 12, and Phase 7b
+ * finding F-07.
  */
 router.post(
   '/session/bootstrap',
@@ -25,14 +30,61 @@ router.post(
       return sendData(res, { user: { id: req.user.id, display_name: req.user.displayName }, created: false });
     }
 
+    const email = String(identity.email || '').trim().toLowerCase();
+    if (!email) throw forbidden('invite_required');
+
     const displayName = (identity.displayName || identity.email || 'New user').slice(0, 160);
-    const id = ulid();
-    await query(
-      `INSERT INTO app_user (id, firebase_uid, email, display_name, status, created_at, last_seen_at)
-       VALUES (?, ?, ?, ?, 'active', ?, ?)`,
-      [id, identity.uid, identity.email, displayName, new Date(), new Date()]
-    );
-    return sendData(res, { user: { id, display_name: displayName }, created: true }, 201);
+
+    const result = await withTransaction(async (conn) => {
+      const [existing] = await conn.execute(
+        'SELECT id, status, display_name FROM app_user WHERE firebase_uid = ? LIMIT 1 FOR UPDATE',
+        [identity.uid]
+      );
+      if (existing.length > 0) {
+        if (existing[0].status !== 'active') throw unauthenticated('account_not_active');
+        await conn.execute('UPDATE app_user SET last_seen_at = ? WHERE id = ?', [new Date(), existing[0].id]);
+        return { id: existing[0].id, displayName: existing[0].display_name, created: false };
+      }
+
+      const [invites] = await conn.execute(
+        `SELECT id FROM user_invite
+          WHERE email = ? AND consumed_at IS NULL
+          ORDER BY created_at ASC
+          LIMIT 1 FOR UPDATE`,
+        [email]
+      );
+      if (invites.length === 0) throw forbidden('invite_required');
+
+      const id = ulid();
+      const now = new Date();
+      await conn.execute(
+        `INSERT INTO app_user (id, firebase_uid, email, display_name, status, created_at, last_seen_at)
+         VALUES (?, ?, ?, ?, 'active', ?, ?)`,
+        [id, identity.uid, email, displayName, now, now]
+      );
+      await conn.execute(
+        'UPDATE user_invite SET consumed_at = ?, consumed_by = ? WHERE id = ? AND consumed_at IS NULL',
+        [now, id, invites[0].id]
+      );
+      await appendAudit(conn, {
+        actorType: 'user',
+        actorId: id,
+        entityType: 'app_user',
+        entityId: id,
+        action: 'user.bootstrap_created',
+        ipHash: hashIp(req.ip),
+      });
+      return { id, displayName, created: true };
+    });
+
+    if (result.created) {
+      return sendData(
+        res,
+        { user: { id: result.id, display_name: result.displayName }, created: true },
+        201
+      );
+    }
+    return sendData(res, { user: { id: result.id, display_name: result.displayName }, created: false });
   })
 );
 

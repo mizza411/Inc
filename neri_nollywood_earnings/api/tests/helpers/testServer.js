@@ -204,4 +204,14 @@ async function makePdf(pageCount) {
   return Buffer.from(await doc.save());
 }
 
-module.exports = { start, stop, api, multipart, makePdf, get fixtures() { return fixtures; } };
+function invite(email, note) {
+  const { query } = require('../../src/db');
+  const normalized = String(email || '').trim().toLowerCase();
+  const id = ulid();
+  return query(
+    'INSERT INTO user_invite (id, email, note, created_at) VALUES (?, ?, ?, ?)',
+    [id, normalized, note || null, new Date()]
+  ).then(() => ({ id, email: normalized }));
+}
+
+module.exports = { start, stop, api, invite, multipart, makePdf, get fixtures() { return fixtures; } };

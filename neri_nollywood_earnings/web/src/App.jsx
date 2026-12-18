@@ -8,9 +8,10 @@ import Notice from './components/Notice.jsx';
 /**
  * The shell.
  *
- * Session flow on load: bootstrap (creates a user row, never an organisation),
- * then the caller's organisations. An identity with no organisation sees a plain
- * message, because that is the real state for anyone not provisioned by hand.
+ * Session flow on load: bootstrap (creates a user row only from a pending
+ * invite, never an organisation), then the caller's organisations. An identity
+ * with no organisation sees a plain message, because that is the real state for
+ * anyone not provisioned by hand.
  */
 export default function App() {
   const [identity, setLocalIdentity] = useState(getIdentity());
@@ -126,7 +127,7 @@ export default function App() {
             <div className="neri-card p-4">
               <div className="fw-semibold mb-1">Your session could not be loaded.</div>
               <div className="text-secondary small mb-3">
-                This is usually a network or database problem, not a permission problem.
+                This can be a network or database problem, or an account that has not been provisioned yet.
               </div>
               <button type="button" className="btn btn-dark btn-sm" onClick={loadSession} title="Try loading the session again">
                 Try again

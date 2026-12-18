@@ -204,7 +204,11 @@ const server = app.listen(0, '127.0.0.1', async () => {
 
 test('a verified identity with no organisation membership gets 404 on all twelve org-scoped routes', async () => {
   const stranger = 'stranger-no-membership-7aii';
-  const boot = await h.api('POST', '/v1/session/bootstrap', { user: stranger });
+  await h.invite('stranger-no-membership-7aii@example.test');
+  const boot = await h.api('POST', '/v1/session/bootstrap', {
+    user: stranger,
+    headers: { 'X-Dev-Email': 'stranger-no-membership-7aii@example.test' },
+  });
   assert.equal(boot.status, 201, boot.text);
   assert.equal(boot.json.data.created, true);
 

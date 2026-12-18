@@ -137,7 +137,11 @@ test('the owner can read their own organisation, so the 404s above are isolation
 });
 
 test('an authenticated user with no organisation gets 404, and an unknown route gets 404', async () => {
-  const orphan = await h.api('POST', '/v1/session/bootstrap', { user: 'stranger-with-no-org' });
+  await h.invite('stranger-with-no-org@example.test');
+  const orphan = await h.api('POST', '/v1/session/bootstrap', {
+    user: 'stranger-with-no-org',
+    headers: { 'X-Dev-Email': 'stranger-with-no-org@example.test' },
+  });
   assert.equal(orphan.status, 201);
   assert.equal(orphan.json.data.created, true);
 

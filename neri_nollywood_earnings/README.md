@@ -20,7 +20,8 @@ how to run what has been built.
   replaces that one header and nothing else.
 - `api/migrations/001_init.sql` - 12 tables. Two go beyond the Phase 4 design
   and are noted in the task file: `project_performer` (the cast link) and
-  `download_token` (single use).
+  `download_token` (single use). `api/migrations/002_user_invite.sql` adds
+  `user_invite`, the invite allowlist for `POST /v1/session/bootstrap` (F-07).
 
 ## Run it
 
@@ -58,6 +59,14 @@ first. `encrypt-db` requires a MySQL server with `keyring_file` active and
 refuses otherwise. `api/docker-compose.yml` loads `keyring_file` and sets
 `default_table_encryption=ON` for new tables.
 
+For an account that is not created by `npm run seed`, add a pending invite first
+with `npm run invite -- add person@example.com` (also `npm run invite -- list`
+and `npm run invite -- revoke person@example.com`). Bootstrap creates a user only
+when the verified email matches a pending invite and refuses uninvited identities
+with `403 invite_required`. A consumed invite is kept for audit and cannot be
+reused. Creating a user writes one `audit_event` with action
+`user.bootstrap_created`.
+
 3. Web.
 
 ```
@@ -78,7 +87,7 @@ $env:DB_PASSWORD = "change-me"
 npm test
 ```
 
-98 tests. The tenancy contract test walks every shipped endpoint as organisation
+104 tests. The tenancy contract test walks every shipped endpoint as organisation
 A against organisation B ids and asserts `404`, never `403`, never `200`.
 
 ## Honest status
@@ -99,12 +108,15 @@ A against organisation B ids and asserts `404`, never `403`, never `200`.
   sits on the data volume. Dev and test keys are fixed in source, so keep real
   data out of dev and test.
 - The security review (17 December 2026) is at `phase7_security_review.md`.
-  F-01, F-02, F-05, and F-06 were fixed on 17 and 18 December 2026, and F-11
-  was closed by the integration tests. 11 findings remain open (3 Medium, 5
-  Low, 3 Informational). `TRUST_PROXY` is an integer hop count from 0 to 10,
+  F-01, F-02, F-05, F-06, and F-07 were fixed on 17 and 18 December 2026, and
+  F-11 was closed by the integration tests. 10 findings remain open (2 Medium,
+  5 Low, 3 Informational). `TRUST_PROXY` is an integer hop count from 0 to 10,
   default `0`, and refuses boolean or malformed values. `CORS_ORIGIN` defaults
   to `http://localhost:5173` outside production, is required in production,
   and never accepts `*`. The `X-Dev-*` headers are advertised only in dev mode.
+  Bootstrap creates an `app_user` row only from a pending `user_invite` row and
+  audits the creation. The deploy runbook records that the Firebase project
+  must also disable public sign-up or create accounts administratively.
 - The deploy runbook (18 December 2026) is at `phase7_deploy_runbook.md`. It
   covers the local stack only. Production is blocked on the gaps it lists, and
   the backup and restore drill (7d-ii) is parked because Docker Desktop's Linux

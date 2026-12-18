@@ -12,6 +12,7 @@ const MESSAGES = {
   // Session and identity
   auth_required: 'Sign in to continue.',
   bootstrap_required: 'Your account is not set up yet. Finish signing in.',
+  invite_required: 'This sign-in has not been invited yet. Ask your NERI contact to provision your account.',
   account_not_active: 'This account is not active. Contact your organisation.',
   unauthenticated: 'Sign in to continue.',
   forbidden: 'Your role does not allow that action.',

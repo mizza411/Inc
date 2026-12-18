@@ -26,6 +26,7 @@ Only two environments exist today: local dev and the test schema. There is no de
 | TLS | none | none | required at the proxy |
 | Backup | none | none | daily dump plus storage, restore tested |
 | Real sign-in | no, dev identity placeholder | no | Firebase sign-in in the web shell, not built |
+| Public sign-up and invites | seed users work without invites, other identities need a pending invite row | tests add invites through the harness or the invite script | Firebase public sign-up off or admin-only, and each new user added with `npm run invite -- add` |
 
 The fail-closed rules in `api/src/config.js` are part of the environment contract:
 
@@ -37,6 +38,8 @@ The fail-closed rules in `api/src/config.js` are part of the environment contrac
 - `TRUST_PROXY` is an integer hop count from 0 to 10, default `0`. Boolean or malformed values refuse to boot.
 
 A deploy that skips one of these does not start. That is deliberate, and it is the one thing the runbook must not work around.
+
+Bootstrap is also fail-closed in the data layer. `POST /v1/session/bootstrap` creates an `app_user` row only when the verified identity's email matches a pending `user_invite` row. An uninvited identity gets `403 invite_required` (F-07 fixed 18 December 2026).
 
 **The compose file is a development stack.** `api/docker-compose.yml` sets `NODE_ENV=development`, `AUTH_MODE=dev`, and literal passwords (`change-me`, `root-only-local`). The API image itself sets `NODE_ENV=production`, and compose overrides it. Do not deploy the compose file as production.
 
@@ -107,7 +110,7 @@ The dev and test databases must not hold real cast phone numbers or real contrac
 npm run migrate
 ```
 
-First run prints `migrations applied: 001_init.sql`. Later runs print `migrations: nothing to apply`. Section 4 explains what this step does and where it can hurt.
+First run prints `migrations applied: 001_init.sql, 002_user_invite.sql`. On a database that already has `001_init.sql`, the upgrade prints `migrations applied: 002_user_invite.sql`. Later runs print `migrations: nothing to apply`. Section 4 explains what this step does and where it can hurt.
 
 **Step 4b. Encrypt old data (only when upgrading an existing store).**
 
@@ -129,6 +132,20 @@ npm run seed
 ```
 
 Expected output: `seed: two organisations and one project each are present`. Section 5 explains why this must not run on a host that holds real data.
+
+**Step 5b. Invite a real user before first sign-in.**
+
+`POST /v1/session/bootstrap` creates a new `app_user` row only when the verified identity's email matches a pending row in `user_invite` (migration `002_user_invite.sql`). An uninvited identity gets `403 invite_required`. Manage invites with the operator script:
+
+```
+npm run invite -- add person@example.com "first owner"
+npm run invite -- list
+npm run invite -- revoke person@example.com
+```
+
+A consumed invite is kept with `consumed_at` and `consumed_by` and cannot be reused. Creating a user writes one `audit_event` with action `user.bootstrap_created`. Existing active users do not need an invite row. The `npm run seed` demo users are inserted directly, so they work without invites.
+
+In the Firebase console, also turn off public sign-up for the project (disable the Email/Password provider's public sign-up or create accounts only through the admin console or Admin SDK). That setting is outside this repo and cannot be tested from here. The API invite gate is the code-side half of the control. Check the console setting on the real project before opening a host.
 
 **Step 6. Start the API.**
 
@@ -178,7 +195,7 @@ Rules that follow from that design:
 5. **Avoid semicolons inside strings and avoid triggers or procedures in a migration** unless the splitter is upgraded. The splitter does not understand quoting or `DELIMITER`.
 6. **Do not reorder statements in `001_init.sql`.** It creates the circular `document.current_version_id` reference with an `ALTER` after both tables exist. Reordering breaks it.
 
-`001_init.sql` creates 12 tables: `app_user`, `organisation`, `org_member`, `performer`, `project`, `project_performer`, `document`, `document_version`, `document_access_log`, `audit_event`, `download_token`, and `schema_migration` is added by the migrator itself.
+`001_init.sql` creates 12 tables: `app_user`, `organisation`, `org_member`, `performer`, `project`, `project_performer`, `document`, `document_version`, `document_access_log`, `audit_event`, `download_token`, and `schema_migration` is added by the migrator itself. `002_user_invite.sql` adds `user_invite`, the invite allowlist for bootstrap (F-07), making 13 domain tables plus `schema_migration`.
 
 ---
 
@@ -219,7 +236,7 @@ Run these in order. Each one catches a different failure.
 |---|---|---|
 | API alive | `Invoke-RestMethod http://127.0.0.1:4000/healthz` | `status: ok` |
 | Auth closed | `Invoke-WebRequest http://127.0.0.1:4000/v1/me` | 401 |
-| Tests green | `cd api; npm test` | 98 pass, 0 fail |
+| Tests green | `cd api; npm test` | 104 pass, 0 fail |
 | Sign in | open 5173, enter `demo-owner-a` | project list opens |
 | Create project | use the form | 201, project appears |
 | Add performer | add a cast row | 201, row appears |
@@ -306,6 +323,7 @@ These are the reasons this runbook is not a production recipe. Each one is alrea
 | Item | State | Consequence |
 |---|---|---|
 | Real Firebase sign-in in the web shell | Not built. `web/src/pages/SignIn.jsx` is a dev placeholder | A real user cannot sign in |
+| Public sign-up in Firebase | Console setting is outside the repo. API bootstrap requires a pending invite (`002_user_invite.sql`, F-07 fixed 18 Dec 2026) | Disable public sign-up or create accounts administratively, and add each person with `npm run invite -- add` |
 | Encryption at rest | D-01 fixed 18 Dec 2026 for app storage and MySQL tablespaces | No external key manager, the keyring file sits on the dev data volume, and the plain mysqldump is not encrypted by a job |
 | Retention and deletion | D-02 and D-03 | A published retention notice would be false |
 | TLS | Not in the repo | Traffic is plain without a proxy |
@@ -317,10 +335,10 @@ These are the reasons this runbook is not a production recipe. Each one is alrea
 | Backups | No job. 7d-ii is parked | No restore has been drilled |
 | NDPA registration and DPCO | 7c-ii is parked | Not ready for a paying customer |
 
-**Do not describe this as production ready until the first six rows are closed.**
+**Do not describe this as production ready until the rows for real Firebase sign-in, public sign-up, encryption at rest, retention, TLS, process manager, and log rotation are closed.**
 
 ---
 
 ## 11. Done when
 
-The runbook names the environment separation, the migrate step with its failure behaviour, the seed step with its demo-only limit, and what a restore requires, including the storage and database pair and the file check. This document does all four. 7d-ii remains parked until Docker Desktop's Linux engine works and a real drill can run.
+The runbook names the environment separation, the migrate step with its failure behaviour, the seed step with its demo-only limit, and what a restore requires, including the storage and database pair and the file check. It also records the bootstrap invite gate and the Firebase public sign-up setting. This document does all of those. 7d-ii remains parked until Docker Desktop's Linux engine works and a real drill can run.
