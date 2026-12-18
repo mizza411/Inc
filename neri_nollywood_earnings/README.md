@@ -10,8 +10,9 @@ how to run what has been built.
 ## What exists
 
 - `api/` - Node 20+ and Express (CommonJS), MySQL 8, no MongoDB, no `jose`.
-  Firebase ID tokens verify with `node:crypto` over Google's JWKS, and download
-  tokens are random hex hashed into MySQL so single use survives a restart.
+  Firebase ID tokens verify with `node:crypto` over Google's JWKS, with a
+  60-second fetch cooldown and a 5-second timeout, and download tokens are random
+  hex hashed into MySQL so single use survives a restart.
   Document bytes are stored as AES-256-GCM envelopes with the storage key bound
   as additional authenticated data.
 - `web/` - React 18, Bootstrap 5, Vite. Development sign in is a placeholder
@@ -77,7 +78,7 @@ $env:DB_PASSWORD = "change-me"
 npm test
 ```
 
-79 tests. The tenancy contract test walks every shipped endpoint as organisation
+86 tests. The tenancy contract test walks every shipped endpoint as organisation
 A against organisation B ids and asserts `404`, never `403`, never `200`.
 
 ## Honest status
@@ -97,6 +98,10 @@ A against organisation B ids and asserts `404`, never `403`, never `200`.
   TLS in transit and encrypted backups are not built, and the dev keyring file
   sits on the data volume. Dev and test keys are fixed in source, so keep real
   data out of dev and test.
+- The security review (17 December 2026) is at `phase7_security_review.md`.
+  F-01 and F-02 were fixed on 17 and 18 December 2026, and F-11 was closed by
+  the integration tests. 13 findings remain open (5 Medium, 5 Low, 3
+  Informational).
 - The deploy runbook (18 December 2026) is at `phase7_deploy_runbook.md`. It
   covers the local stack only. Production is blocked on the gaps it lists, and
   the backup and restore drill (7d-ii) is parked because Docker Desktop's Linux

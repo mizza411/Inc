@@ -10,12 +10,12 @@
 
 ## 1. Findings summary
 
-16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026 and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 14 remain open. Nothing was fixed during the review pass itself, because that slice was review and write-up only.
+16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02 was fixed in a follow-up on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 13 remain open (5 Medium, 5 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
 
 | ID | Severity | Title | Area |
 |---|---|---|---|
 | F-01 | High | Dev auth mode is the default when `NODE_ENV` is not exactly `production` (fixed 17 Dec 2026) | Auth and config |
-| F-02 | Medium | Unknown-kid JWKS fetch has no cooldown and no timeout | Auth |
+| F-02 | Medium | Unknown-kid JWKS fetch has no cooldown and no timeout (fixed 18 Dec 2026) | Auth |
 | F-03 | Medium | Uploads are buffered whole in memory and parsed before the cap helps | Upload |
 | F-04 | Medium | Rate limiter is in-memory, per process, and never evicts | Rate limiting |
 | F-05 | Medium | `trust proxy` true trusts every hop when enabled | Config and rate limiting |
@@ -39,11 +39,12 @@
 - **Recommendation:** make the default fail closed. Default `authMode` to `firebase`, and allow `dev` only when `NODE_ENV === 'development'` explicitly (refuse dev mode for any other value, including unset). Two lines in `config.js`, one new config test.
 - **Fixed (17 Dec 2026):** `authMode` now defaults to `firebase`, and `dev` is refused unless `NODE_ENV` is explicitly `development`. The test harness sets `NODE_ENV=development` because it uses dev auth. Covered by `api/tests/config.test.js` (5 tests). `npm test` passes 34 of 34. `.env.example` and the README quickstart updated.
 
-### F-02 (Medium) - Unknown-kid JWKS fetch has no cooldown and no timeout
+### F-02 (Medium) - Unknown-kid JWKS fetch has no cooldown and no timeout (fixed 18 Dec 2026)
 
 - **Evidence:** `api/src/auth/identify.js:29-45`. When a token carries a `kid` not in the cache, the code fetches `FIREBASE_JWK_URL` with no minimum interval and no `AbortSignal` timeout. The cache is refreshed wholesale on every miss.
 - **Risk:** an unauthenticated caller can send tokens with random `kid` values and force one outbound HTTPS request to Google per inbound request (amplification). A slow or hung Google response holds the request open. A failed fetch returns `401 auth_key_fetch_failed`, which hides an outage as an auth failure.
 - **Recommendation:** allow at most one JWKS refresh per 60 seconds, add a timeout (for example `AbortSignal.timeout(5000)`), and return `503` when the key set cannot be fetched.
+- **Fixed (18 Dec 2026):** `api/src/auth/jwks.js` adds `createJwksKeyStore` with a 60-minute key cache, a 60-second refresh cooldown, and a 5-second `AbortSignal.timeout`. Concurrent misses share one in-flight fetch, an unknown `kid` after a successful refresh is a 401 `auth_key_unknown`, and a failed, timed-out, or empty key fetch returns 503 `auth_keys_unavailable` through `api/src/http/errors.js`. `api/src/auth/identify.js` now uses that store. Covered by `api/tests/jwks.test.js` (6 tests: cache reuse, cooldown, failed fetch, timeout abort, shared in-flight fetch, empty and malformed key sets) and one end-to-end 503 test in `api/tests/integration.gaps.test.js`. `npm test` passes 86 of 86.
 
 ### F-03 (Medium) - Uploads are buffered whole in memory and parsed before the cap helps
 
@@ -254,6 +255,6 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 | 7a-ii (done 17 Dec 2026) | F-11 closed (both tenancy probes added) plus the auth and upload negative cases listed in the satellite |
 | 7c-i | Data protection draft, separate document |
 | 7d-i | F-09 proxy log note, F-12 headers at the proxy, F-13 one-hour token window, F-07 Firebase sign-up setting |
-| A small fix slice (F-01 done 17 Dec 2026) | F-02 (cooldown and timeout), F-05 (hop count), F-06 (default CORS origin) |
+| A small fix slice (F-01 done 17 Dec 2026, F-02 done 18 Dec 2026) | F-05 (hop count), F-06 (default CORS origin) |
 
-F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-05 and F-06 are small and sit in the same files.
+F-01 was the one to fix before any non-local deployment, and it is fixed. F-02 is fixed too. F-05 and F-06 are small and sit in the same files.

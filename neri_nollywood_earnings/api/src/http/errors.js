@@ -33,6 +33,7 @@ const unprocessable = (key, options) => new ApiError(422, 'validation_failed', k
 const payloadTooLarge = (key) => new ApiError(413, 'payload_too_large', key || 'file_too_large');
 const unsupportedMedia = (key) => new ApiError(415, 'unsupported_media_type', key || 'unsupported_file_type');
 const tooManyRequests = (key) => new ApiError(429, 'rate_limited', key || 'rate_limited');
+const serviceUnavailable = (key) => new ApiError(503, 'service_unavailable', key || 'service_unavailable');
 
 module.exports = {
   ApiError,
@@ -45,4 +46,5 @@ module.exports = {
   payloadTooLarge,
   unsupportedMedia,
   tooManyRequests,
+  serviceUnavailable,
 };

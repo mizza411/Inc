@@ -1,14 +1,14 @@
 'use strict';
 
-const { createPublicKey, verify } = require('node:crypto');
+const { verify } = require('node:crypto');
 const { env } = require('../config');
 const { unauthenticated } = require('../http/errors');
+const { createJwksKeyStore } = require('./jwks');
 
 const FIREBASE_JWK_URL =
   'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 
-let jwksCache = { fetchedAt: 0, keys: new Map() };
-const JWKS_TTL_MS = 60 * 60 * 1000;
+const jwks = createJwksKeyStore({ url: FIREBASE_JWK_URL });
 
 function base64UrlDecode(segment) {
   return Buffer.from(segment.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
@@ -27,21 +27,7 @@ function parseJwt(token) {
 }
 
 async function getSigningKey(kid) {
-  const now = Date.now();
-  if (jwksCache.keys.has(kid) && now - jwksCache.fetchedAt < JWKS_TTL_MS) {
-    return jwksCache.keys.get(kid);
-  }
-
-  const res = await fetch(FIREBASE_JWK_URL, { method: 'GET' });
-  if (!res.ok) throw unauthenticated('auth_key_fetch_failed');
-  const body = await res.json();
-  const keys = new Map();
-  for (const jwk of body.keys || []) keys.set(jwk.kid, createPublicKey({ key: jwk, format: 'jwk' }));
-  jwksCache = { fetchedAt: now, keys };
-
-  const key = jwksCache.keys.get(kid);
-  if (!key) throw unauthenticated('auth_key_unknown');
-  return key;
+  return jwks.get(kid);
 }
 
 /**
@@ -93,4 +79,4 @@ async function identify(req) {
   return verifyFirebaseToken(token);
 }
 
-module.exports = { identify, verifyFirebaseToken, parseJwt, __resetJwksCache: () => { jwksCache = { fetchedAt: 0, keys: new Map() }; } };
+module.exports = { identify, verifyFirebaseToken, parseJwt, __resetJwksCache: () => jwks.__reset() };

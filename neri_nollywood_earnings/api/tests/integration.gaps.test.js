@@ -160,6 +160,48 @@ const server = app.listen(0, '127.0.0.1', async () => {
   }
 });
 
+test('a JWKS fetch outage returns 503 instead of 401', () => {
+  const apiDir = path.resolve(__dirname, '..');
+  const appPath = path.join(apiDir, 'src', 'app.js');
+  const script = `
+const realFetch = global.fetch;
+global.fetch = async () => { throw new Error('offline'); };
+const { createApp } = require(${JSON.stringify(appPath)});
+const app = createApp();
+const server = app.listen(0, '127.0.0.1', async () => {
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const b64 = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const token = b64({ alg: 'RS256', kid: 'unknown-kid' }) + '.' + b64({ sub: 'user-1', exp: Math.floor(Date.now() / 1000) + 3600 }) + '.c2ln';
+  try {
+    const res = await realFetch(base + '/v1/me', { headers: { Authorization: 'Bearer ' + token, Connection: 'close' } });
+    const body = await res.json();
+    const out = JSON.stringify({ status: res.status, code: body.error && body.error.code, key: body.error && body.error.message_key });
+    process.stdout.write(out, () => server.close(() => process.exit(0)));
+  } catch (err) {
+    process.stderr.write(String(err));
+    server.close(() => process.exit(1));
+  }
+});
+`;
+  const env = {
+    ...process.env,
+    NODE_ENV: 'development',
+    AUTH_MODE: 'firebase',
+    FIREBASE_PROJECT_ID: 'demo-neri',
+  };
+  const run = spawnSync(process.execPath, ['-e', script], {
+    cwd: apiDir,
+    env,
+    encoding: 'utf8',
+    timeout: 30000,
+  });
+  assert.equal(run.status, 0, `child failed: ${run.stderr}`);
+  const result = JSON.parse(run.stdout);
+  assert.equal(result.status, 503);
+  assert.equal(result.code, 'service_unavailable');
+  assert.equal(result.key, 'auth_keys_unavailable');
+});
+
 test('a verified identity with no organisation membership gets 404 on all twelve org-scoped routes', async () => {
   const stranger = 'stranger-no-membership-7aii';
   const boot = await h.api('POST', '/v1/session/bootstrap', { user: stranger });

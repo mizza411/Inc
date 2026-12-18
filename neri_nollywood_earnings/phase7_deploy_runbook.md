@@ -217,7 +217,7 @@ Run these in order. Each one catches a different failure.
 |---|---|---|
 | API alive | `Invoke-RestMethod http://127.0.0.1:4000/healthz` | `status: ok` |
 | Auth closed | `Invoke-WebRequest http://127.0.0.1:4000/v1/me` | 401 |
-| Tests green | `cd api; npm test` | 79 pass, 0 fail |
+| Tests green | `cd api; npm test` | 86 pass, 0 fail |
 | Sign in | open 5173, enter `demo-owner-a` | project list opens |
 | Create project | use the form | 201, project appears |
 | Add performer | add a cast row | 201, row appears |
@@ -311,7 +311,6 @@ These are the reasons this runbook is not a production recipe. Each one is alrea
 | Log rotation | None. Console only | Disk fills, and there is no retained log |
 | CORS | F-06, default `*` | Any origin can call the API from a browser |
 | `trust proxy` | F-05, default false | Wrong client IP if set blindly, missing proxy IP if not set behind one |
-| JWKS fetch | F-02, no timeout or cooldown | A Google outage can stall every firebase request |
 | Rate limiter | F-04, in memory and per process | One API process only, or move to a shared store |
 | Backups | No job. 7d-ii is parked | No restore has been drilled |
 | NDPA registration and DPCO | 7c-ii is parked | Not ready for a paying customer |
