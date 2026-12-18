@@ -32,6 +32,27 @@ function applyTrustProxy(app, hops) {
   if (hops > 0) app.set('trust proxy', hops);
 }
 
+/**
+ * Reduce an error to a fixed, safe shape for the process log. MySQL errors put
+ * the offending value inside `message` and `sqlMessage` (for example a
+ * duplicate-key email), so those are dropped and only the stable fields plus
+ * the parameterised SQL text are kept. Every other error we throw uses a static
+ * message with no personal data, so its `message` is kept. Phase 7b F-08.
+ */
+function safeErrorShape(err) {
+  const shape = {
+    name: err && err.name,
+    code: err && err.code,
+    errno: err && err.errno,
+    sqlState: err && err.sqlState,
+    sql: err && err.sql,
+  };
+  if (!(err && err.sqlState)) {
+    shape.message = err && err.message;
+  }
+  return shape;
+}
+
 function createApp() {
   const app = express();
   app.disable('x-powered-by');
@@ -97,9 +118,10 @@ function createApp() {
       });
     }
 
-    // Never echo an internal message or a value. Log it, return a key.
+    // Never echo an internal message or a value. Log a fixed safe shape, return
+    // a key. Phase 7b F-08.
     // eslint-disable-next-line no-console
-    console.error(`[${req.requestId}] unhandled`, err);
+    console.error(`[${req.requestId}] unhandled`, safeErrorShape(err));
     return res.status(500).json({
       error: { code: 'internal_error', message_key: 'internal_error' },
       request_id: req.requestId,
@@ -109,4 +131,4 @@ function createApp() {
   return app;
 }
 
-module.exports = { createApp, applyTrustProxy, corsAllowHeaders };
+module.exports = { createApp, applyTrustProxy, corsAllowHeaders, safeErrorShape };

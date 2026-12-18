@@ -237,7 +237,7 @@ Run these in order. Each one catches a different failure.
 |---|---|---|
 | API alive | `Invoke-RestMethod http://127.0.0.1:4000/healthz` | `status: ok` |
 | Auth closed | `Invoke-WebRequest http://127.0.0.1:4000/v1/me` | 401 |
-| Tests green | `cd api; npm test` | 118 pass, 0 fail |
+| Tests green | `cd api; npm test` | 120 pass, 0 fail |
 | Sign in | open 5173, enter `demo-owner-a` | project list opens |
 | Create project | use the form | 201, project appears |
 | Add performer | add a cast row | 201, row appears |

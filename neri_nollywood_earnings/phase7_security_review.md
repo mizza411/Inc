@@ -10,7 +10,7 @@
 
 ## 1. Findings summary
 
-16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02, F-03, F-04, F-05, F-06, and F-07 were fixed in follow-ups on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 8 remain open (5 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
+16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02, F-03, F-04, F-05, F-06, F-07, and F-08 were fixed in follow-ups on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 7 remain open (4 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
 
 | ID | Severity | Title | Area |
 |---|---|---|---|
@@ -21,7 +21,7 @@
 | F-05 | Medium | `trust proxy` true trusts every hop when enabled (fixed 18 Dec 2026) | Config and rate limiting |
 | F-06 | Medium | CORS origin defaults to `*` and allows `X-Dev-User` (fixed 18 Dec 2026) | Config |
 | F-07 | Medium | Any verified identity can create an active `app_user` row on bootstrap (fixed 18 Dec 2026) | Auth and tenancy |
-| F-08 | Low | Unhandled-error logging writes the whole error object | Logging |
+| F-08 | Low | Unhandled-error logging writes the whole error object (fixed 18 Dec 2026) | Logging |
 | F-09 | Low | Download token travels in the URL path | Download |
 | F-10 | Low | The phone pepper is reused for IP hashing | Crypto |
 | F-11 | Low | 2 of 12 org-scoped endpoints are not in the tenancy contract test (fixed 17 Dec 2026) | Tests |
@@ -86,6 +86,7 @@
 - **Evidence:** `api/src/app.js:79` runs `console.error('[reqId] unhandled', err)`. The response body is safe (a stable code and key only, line 80-83).
 - **Risk:** a MySQL error message can contain the offending value. For example a duplicate-key error on `app_user.firebase_uid` or `app_user.email` includes the duplicated value in `sqlMessage`. The whole object, including `sql`, stack and any attached parameters, lands in the process log.
 - **Recommendation:** log a fixed shape: `requestId`, `err.name`, `err.code`, `err.sqlState`, and the SQL text with placeholders only. Never log bound values. Keep the response body as it is.
+- **Fixed (18 Dec 2026):** `api/src/app.js` adds `safeErrorShape(err)`, which logs only `name`, `code`, `errno`, `sqlState`, and the parameterised `sql` text, and drops `message` and `sqlMessage` for MySQL errors (where the bound value lives). For a non-MySQL internal error, whose message is a static string we wrote, `message` is kept. The handler now calls `console.error` with that shape, and the 500 response body is unchanged. Covered by new `api/tests/errorLogging.test.js` (2 tests: a duplicate-key error drops the email from the log shape, and a static internal message is kept). `npm test` passes 120 of 120.
 
 ### F-09 (Low) - Download token travels in the URL path
 
@@ -165,7 +166,7 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 
 **Why 403 on rows 6 and 10 is correct and not a leak:** the caller is already a confirmed member of that organisation, so telling them their role is too low reveals nothing they cannot already read from `GET /v1/me/organisations`. A non-member never reaches `requireRole`, because `requireMembership` answers 404 first.
 
-**Verified by test, not only by reading:** the contract test authenticates as organisation A and probes all 12 org-scoped paths with organisation B's identifiers, expecting 404 and the `not_found` code. It also covers a foreign project id inside the caller's own org, a list filter pointing at another org, a token issued to another user, an orphan user with no organisation, an unknown route, and a request with no credential. Result: 29 pass, 0 fail at review time, 64 pass, 0 fail after 7a-i and 7a-ii on 17 Dec 2026, 112 pass, 0 fail after the F-03 fix on 18 Dec 2026, 118 pass, 0 fail after the F-04 fix on 18 Dec 2026.
+**Verified by test, not only by reading:** the contract test authenticates as organisation A and probes all 12 org-scoped paths with organisation B's identifiers, expecting 404 and the `not_found` code. It also covers a foreign project id inside the caller's own org, a list filter pointing at another org, a token issued to another user, an orphan user with no organisation, an unknown route, and a request with no credential. Result: 29 pass, 0 fail at review time, 64 pass, 0 fail after 7a-i and 7a-ii on 17 Dec 2026, 112 pass, 0 fail after the F-03 fix on 18 Dec 2026, 118 pass, 0 fail after the F-04 fix on 18 Dec 2026, 120 pass, 0 fail after the F-08 fix on 18 Dec 2026.
 
 ---
 
@@ -262,4 +263,4 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 | 7d-i (done 18 Dec 2026) | F-09 proxy log note, F-12 headers at the proxy, F-13 one-hour token window, and the F-07 Firebase sign-up setting recorded; the API-side F-07 invite gate was fixed separately on 18 Dec 2026 |
 | A small fix slice (F-01 done 17 Dec 2026, F-02, F-03, F-04, F-05, F-06, and F-07 done 18 Dec 2026) | All seven config, auth, upload, and rate-limit follow-ups fixed |
 
-F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-03, F-04, F-05, F-06, and F-07 are fixed too. No Medium findings remain open. The remaining findings are the five Low (F-08, F-09, F-10, F-12, F-13) and three Informational (F-14, F-15, F-16).
+F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-03, F-04, F-05, F-06, F-07, and F-08 are fixed too. No Medium findings remain open. The remaining findings are the four Low (F-09, F-10, F-12, F-13) and three Informational (F-14, F-15, F-16).
