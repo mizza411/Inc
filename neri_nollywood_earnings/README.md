@@ -77,3 +77,7 @@ A against organisation B ids and asserts `404`, never `403`, never `200`.
   `firebase`, `dev` is allowed only with `NODE_ENV=development` explicitly, and
   `PHONE_HASH_PEPPER` is required in production.
 - Slice 4 (extraction) is not built. It is gated on twenty real contracts.
+- The data protection review (18 December 2026) is at
+  `phase7_data_protection_review.md`. It records 11 findings, and its two launch
+  blockers are D-01 (contract bytes and the database are not encrypted at rest)
+  and D-02 (retention is a proposal that no job enforces).
