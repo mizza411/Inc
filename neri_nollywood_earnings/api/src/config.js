@@ -5,6 +5,7 @@ require('dotenv').config();
 const { parseKey } = require('./lib/crypto');
 
 const MAX_TRUST_PROXY_HOPS = 10;
+const MAX_UPLOAD_CONCURRENCY = 8;
 const DEFAULT_CORS_ORIGIN = 'http://localhost:5173';
 
 /**
@@ -57,6 +58,28 @@ function parseTrustProxy(value) {
   return hops;
 }
 
+/**
+ * Bound how many uploads can be parsed and stored at once. A small queue of
+ * temp files is cheap on disk, while each active parse and encryption holds a
+ * full contract in memory. Phase 7b finding F-03.
+ */
+function parseUploadConcurrency(value) {
+  if (value === undefined || value === '') return 2;
+  const text = String(value).trim();
+  if (!/^\d+$/.test(text)) {
+    throw new Error(
+      `Refusing to start: UPLOAD_CONCURRENCY must be an integer from 1 to ${MAX_UPLOAD_CONCURRENCY}.`
+    );
+  }
+  const concurrency = Number(text);
+  if (!Number.isSafeInteger(concurrency) || concurrency < 1 || concurrency > MAX_UPLOAD_CONCURRENCY) {
+    throw new Error(
+      `Refusing to start: UPLOAD_CONCURRENCY must be an integer from 1 to ${MAX_UPLOAD_CONCURRENCY}.`
+    );
+  }
+  return concurrency;
+}
+
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT || 4000),
@@ -85,8 +108,9 @@ const env = {
   },
 
   uploads: {
-    maxBytes: Number(process.env.UPLOAD_MAX_BYTES || 25 * 1024 * 1024),
+    maxBytes: Number(process.env.UPLOAD_MAX_BYTES || 10 * 1024 * 1024),
     maxPages: Number(process.env.UPLOAD_MAX_PAGES || 120),
+    concurrency: parseUploadConcurrency(process.env.UPLOAD_CONCURRENCY),
   },
 
   downloadTokenTtlSeconds: Number(process.env.DOWNLOAD_TOKEN_TTL || 60),
@@ -147,4 +171,4 @@ if (storageKeyText) {
 
 env.corsOrigin = parseCorsOrigin(process.env.CORS_ORIGIN, env.nodeEnv);
 
-module.exports = { env, MAX_TRUST_PROXY_HOPS };
+module.exports = { env, MAX_TRUST_PROXY_HOPS, MAX_UPLOAD_CONCURRENCY };

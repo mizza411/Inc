@@ -94,8 +94,9 @@ DB_POOL=10
 STORAGE_DRIVER=local
 STORAGE_ROOT=storage
 STORAGE_ENCRYPTION_KEY=
-UPLOAD_MAX_BYTES=26214400
+UPLOAD_MAX_BYTES=10485760
 UPLOAD_MAX_PAGES=120
+UPLOAD_CONCURRENCY=2
 DOWNLOAD_TOKEN_TTL=60
 TRUST_PROXY=0
 ```
@@ -114,7 +115,7 @@ First run prints `migrations applied: 001_init.sql, 002_user_invite.sql`. On a d
 
 **Step 4b. Encrypt old data (only when upgrading an existing store).**
 
-New uploads are encrypted on write by the storage adapter. For files written before encryption landed, and for existing MySQL tables created before the keyring was enabled, run:
+New uploads are encrypted on write by the storage adapter. Each upload is streamed to a private temp file in the OS temp directory first and removed before the response, so the host needs enough temp space for one in-flight upload per request, and the upload gate (`UPLOAD_CONCURRENCY`, default 2) caps how many are parsed and stored at once. For files written before encryption landed, and for existing MySQL tables created before the keyring was enabled, run:
 
 ```
 npm run encrypt-storage
@@ -236,7 +237,7 @@ Run these in order. Each one catches a different failure.
 |---|---|---|
 | API alive | `Invoke-RestMethod http://127.0.0.1:4000/healthz` | `status: ok` |
 | Auth closed | `Invoke-WebRequest http://127.0.0.1:4000/v1/me` | 401 |
-| Tests green | `cd api; npm test` | 104 pass, 0 fail |
+| Tests green | `cd api; npm test` | 112 pass, 0 fail |
 | Sign in | open 5173, enter `demo-owner-a` | project list opens |
 | Create project | use the form | 201, project appears |
 | Add performer | add a cast row | 201, row appears |

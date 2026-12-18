@@ -1,5 +1,6 @@
 'use strict';
 
+const fsp = require('node:fs/promises');
 const express = require('express');
 const { withTransaction } = require('../../db');
 const { requireUser, requireMembership, requireRole } = require('../../auth/authorize');
@@ -12,6 +13,7 @@ const { sha256Hex, randomTokenHex } = require('../../lib/hash');
 const storage = require('../../lib/storage');
 const { appendAudit, hashIp } = require('../audit/audit.repo');
 const { readSingleUpload } = require('./upload');
+const { createUploadGate } = require('./uploadGate');
 const { sniffMime, isAllowed } = require('./sniff');
 const { countPages } = require('./pages');
 const documents = require('./documents.repo');
@@ -19,6 +21,7 @@ const projects = require('../projects/projects.repo');
 
 const router = express.Router({ mergeParams: true });
 const limiter = createRateLimiter();
+const uploadGate = createUploadGate(env.uploads.concurrency);
 
 const DOC_TYPES = ['contract', 'licence', 'mandate', 'evidence', 'other'];
 const ROLES_WRITE = ['owner', 'admin', 'member'];
@@ -54,65 +57,73 @@ function readDocType(value) {
 /**
  * Shared body of the first upload and of a later version. Bytes land in storage
  * before the transaction opens, so a committed row always has real bytes behind
- * it. A failed transaction removes what was written.
+ * it. A failed transaction removes what was written. The temp file was streamed
+ * during the upload, and only this bounded section holds the bytes in memory.
  */
 async function storeUpload(req, file, meta) {
-  const mime = sniffMime(file.buffer);
-  if (!mime || !isAllowed(mime)) throw unsupportedMedia('unsupported_file_type');
+  return uploadGate.run(async () => {
+    const buffer = await fsp.readFile(file.tempPath);
+    if (buffer.length !== file.byteSize) {
+      throw new Error('upload temp file does not match streamed size');
+    }
 
-  const pageInfo = await countPages(file.buffer, mime);
-  if (pageInfo.pages !== null && pageInfo.pages > env.uploads.maxPages) {
-    throw unprocessable('page_cap_exceeded', { field: 'file' });
-  }
+    const mime = sniffMime(buffer);
+    if (!mime || !isAllowed(mime)) throw unsupportedMedia('unsupported_file_type');
 
-  const status = pageInfo.readable ? 'uploaded' : 'unreadable';
-  const versionId = ulid();
-  const storageKey = storage.documentKey(req.org.id, meta.documentId, versionId);
+    const pageInfo = await countPages(buffer, mime);
+    if (pageInfo.pages !== null && pageInfo.pages > env.uploads.maxPages) {
+      throw unprocessable('page_cap_exceeded', { field: 'file' });
+    }
 
-  await storage.put(storageKey, file.buffer);
+    const status = pageInfo.readable ? 'uploaded' : 'unreadable';
+    const versionId = ulid();
+    const storageKey = storage.documentKey(req.org.id, meta.documentId, versionId);
 
-  try {
-    return await withTransaction(async (conn) => {
-      if (meta.createDocument) {
-        await documents.createDocument(conn, req.org.id, {
-          id: meta.documentId,
-          projectId: meta.projectId,
-          docType: meta.docType,
-          status,
+    await storage.put(storageKey, buffer);
+
+    try {
+      return await withTransaction(async (conn) => {
+        if (meta.createDocument) {
+          await documents.createDocument(conn, req.org.id, {
+            id: meta.documentId,
+            projectId: meta.projectId,
+            docType: meta.docType,
+            status,
+            pageCount: pageInfo.pages,
+            unreadableReason: pageInfo.reason,
+            createdBy: req.user.id,
+          });
+        }
+
+        const versionNo = await documents.nextVersionNo(conn, meta.documentId);
+        await documents.addVersion(conn, meta.documentId, {
+          id: versionId,
+          versionNo,
+          storageKey,
+          mime,
+          byteSize: file.byteSize,
+          sha256: file.sha256,
           pageCount: pageInfo.pages,
-          unreadableReason: pageInfo.reason,
           createdBy: req.user.id,
         });
-      }
 
-      const versionNo = await documents.nextVersionNo(conn, meta.documentId);
-      await documents.addVersion(conn, meta.documentId, {
-        id: versionId,
-        versionNo,
-        storageKey,
-        mime,
-        byteSize: file.byteSize,
-        sha256: file.sha256,
-        pageCount: pageInfo.pages,
-        createdBy: req.user.id,
+        await documents.setCurrentVersion(
+          conn,
+          req.org.id,
+          meta.documentId,
+          versionId,
+          status,
+          pageInfo.pages,
+          pageInfo.reason
+        );
+
+        return { versionId, versionNo, status, pageInfo, mime };
       });
-
-      await documents.setCurrentVersion(
-        conn,
-        req.org.id,
-        meta.documentId,
-        versionId,
-        status,
-        pageInfo.pages,
-        pageInfo.reason
-      );
-
-      return { versionId, versionNo, status, pageInfo, mime };
-    });
-  } catch (err) {
-    await storage.remove(storageKey);
-    throw err;
-  }
+    } catch (err) {
+      await storage.remove(storageKey);
+      throw err;
+    }
+  });
 }
 
 router.post(
@@ -123,38 +134,43 @@ router.post(
   limiter.middleware(20, 60_000),
   asyncHandler(async (req, res) => {
     const { fields, file } = await readSingleUpload(req, { maxBytes: env.uploads.maxBytes });
-    const docType = readDocType(fields.doc_type);
+    let row;
+    try {
+      const docType = readDocType(fields.doc_type);
 
-    let projectId = null;
-    if (fields.project_id) {
-      const project = await projects.getScoped(req.org.id, fields.project_id);
-      if (!project) throw unprocessable('project_not_found', { field: 'project_id' });
-      projectId = project.id;
+      let projectId = null;
+      if (fields.project_id) {
+        const project = await projects.getScoped(req.org.id, fields.project_id);
+        if (!project) throw unprocessable('project_not_found', { field: 'project_id' });
+        projectId = project.id;
+      }
+
+      const documentId = ulid();
+      const stored = await storeUpload(req, file, { createDocument: true, documentId, projectId, docType });
+      row = await documents.getScoped(req.org.id, documentId);
+
+      await appendAudit(null, {
+        orgId: req.org.id,
+        actorType: 'user',
+        actorId: req.user.id,
+        entityType: 'document',
+        entityId: documentId,
+        action: 'document.upload',
+        afterHash: file.sha256,
+        ipHash: hashIp(req.ip),
+      });
+      await documents.logAccess({
+        orgId: req.org.id,
+        documentId,
+        versionId: stored.versionId,
+        actorType: 'user',
+        actorId: req.user.id,
+        action: 'grant',
+        ipHash: hashIp(req.ip),
+      });
+    } finally {
+      await file.cleanup();
     }
-
-    const documentId = ulid();
-    const stored = await storeUpload(req, file, { createDocument: true, documentId, projectId, docType });
-    const row = await documents.getScoped(req.org.id, documentId);
-
-    await appendAudit(null, {
-      orgId: req.org.id,
-      actorType: 'user',
-      actorId: req.user.id,
-      entityType: 'document',
-      entityId: documentId,
-      action: 'document.upload',
-      afterHash: file.sha256,
-      ipHash: hashIp(req.ip),
-    });
-    await documents.logAccess({
-      orgId: req.org.id,
-      documentId,
-      versionId: stored.versionId,
-      actorType: 'user',
-      actorId: req.user.id,
-      action: 'grant',
-      ipHash: hashIp(req.ip),
-    });
 
     sendData(res, presentDocument(row), 201);
   })
@@ -171,34 +187,40 @@ router.post(
     if (!existing) throw notFound('document_not_found');
 
     const { file } = await readSingleUpload(req, { maxBytes: env.uploads.maxBytes });
+    let row;
+    let status = 201;
+    try {
+      // Identical bytes inside the same document reuse the existing version. The
+      // unique key makes this the database's job, not the caller's.
+      const duplicate = await documents.findVersionBySha(req.org.id, existing.id, file.sha256);
+      if (duplicate) {
+        row = await documents.getScoped(req.org.id, existing.id);
+        status = 200;
+      } else {
+        await storeUpload(req, file, {
+          createDocument: false,
+          documentId: existing.id,
+          projectId: existing.project_id,
+          docType: existing.doc_type,
+        });
 
-    // Identical bytes inside the same document reuse the existing version. The
-    // unique key makes this the database's job, not the caller's.
-    const duplicate = await documents.findVersionBySha(req.org.id, existing.id, file.sha256);
-    if (duplicate) {
-      return sendData(res, presentDocument(await documents.getScoped(req.org.id, existing.id)));
+        row = await documents.getScoped(req.org.id, existing.id);
+        await appendAudit(null, {
+          orgId: req.org.id,
+          actorType: 'user',
+          actorId: req.user.id,
+          entityType: 'document',
+          entityId: existing.id,
+          action: 'document.version_add',
+          afterHash: file.sha256,
+          ipHash: hashIp(req.ip),
+        });
+      }
+    } finally {
+      await file.cleanup();
     }
 
-    const stored = await storeUpload(req, file, {
-      createDocument: false,
-      documentId: existing.id,
-      projectId: existing.project_id,
-      docType: existing.doc_type,
-    });
-
-    const row = await documents.getScoped(req.org.id, existing.id);
-    await appendAudit(null, {
-      orgId: req.org.id,
-      actorType: 'user',
-      actorId: req.user.id,
-      entityType: 'document',
-      entityId: existing.id,
-      action: 'document.version_add',
-      afterHash: file.sha256,
-      ipHash: hashIp(req.ip),
-    });
-
-    sendData(res, presentDocument(row), 201);
+    sendData(res, presentDocument(row), status);
   })
 );
 

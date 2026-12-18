@@ -10,13 +10,13 @@
 
 ## 1. Findings summary
 
-16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02, F-05, F-06, and F-07 were fixed in follow-ups on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 10 remain open (2 Medium, 5 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
+16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02, F-03, F-05, F-06, and F-07 were fixed in follow-ups on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 9 remain open (1 Medium, 5 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
 
 | ID | Severity | Title | Area |
 |---|---|---|---|
 | F-01 | High | Dev auth mode is the default when `NODE_ENV` is not exactly `production` (fixed 17 Dec 2026) | Auth and config |
 | F-02 | Medium | Unknown-kid JWKS fetch has no cooldown and no timeout (fixed 18 Dec 2026) | Auth |
-| F-03 | Medium | Uploads are buffered whole in memory and parsed before the cap helps | Upload |
+| F-03 | Medium | Uploads are buffered whole in memory and parsed before the cap helps (fixed 18 Dec 2026) | Upload |
 | F-04 | Medium | Rate limiter is in-memory, per process, and never evicts | Rate limiting |
 | F-05 | Medium | `trust proxy` true trusts every hop when enabled (fixed 18 Dec 2026) | Config and rate limiting |
 | F-06 | Medium | CORS origin defaults to `*` and allows `X-Dev-User` (fixed 18 Dec 2026) | Config |
@@ -46,11 +46,12 @@
 - **Recommendation:** allow at most one JWKS refresh per 60 seconds, add a timeout (for example `AbortSignal.timeout(5000)`), and return `503` when the key set cannot be fetched.
 - **Fixed (18 Dec 2026):** `api/src/auth/jwks.js` adds `createJwksKeyStore` with a 60-minute key cache, a 60-second refresh cooldown, and a 5-second `AbortSignal.timeout`. Concurrent misses share one in-flight fetch, an unknown `kid` after a successful refresh is a 401 `auth_key_unknown`, and a failed, timed-out, or empty key fetch returns 503 `auth_keys_unavailable` through `api/src/http/errors.js`. `api/src/auth/identify.js` now uses that store. Covered by `api/tests/jwks.test.js` (6 tests: cache reuse, cooldown, failed fetch, timeout abort, shared in-flight fetch, empty and malformed key sets) and one end-to-end 503 test in `api/tests/integration.gaps.test.js`. `npm test` passes 86 of 86.
 
-### F-03 (Medium) - Uploads are buffered whole in memory and parsed before the cap helps
+### F-03 (Medium) - Uploads are buffered whole in memory and parsed before the cap helps (fixed 18 Dec 2026)
 
 - **Evidence:** `api/src/modules/documents/upload.js:50-72` collects the whole file into `chunks` in memory. The default cap is 25 MiB (`config.js:37`). `api/src/modules/documents/pages.js:15` then runs `PDFDocument.load(buffer)` on the full buffer. The route allows 20 uploads per minute per user (`documents.routes.js:123` and `:168`).
 - **Risk:** each concurrent upload can hold up to about 25 MB plus the parser's working set. Several users, or several tabs, uploading at once can exhaust the process memory. A crafted PDF adds CPU cost inside `pdf-lib`. The cap limits bytes per request, not memory across requests.
 - **Recommendation:** lower the default cap to a realistic contract size (10 MB is generous for a phone photo or a scanned contract), stream to a temp file instead of memory, and bound concurrent uploads with a small semaphore. Keep the streaming byte cap.
+- **Fixed (18 Dec 2026):** `api/src/modules/documents/upload.js` now streams each file to a private `neri-upload-<uuid>.part` file in the OS temp directory, hashing and counting bytes as they arrive, with the busboy `fileSize` cap still enforced during the stream. The temp file is removed in a `finally` on every path, including oversize, empty, aborted, parse failure and transaction failure. `api/src/modules/documents/uploadGate.js` adds `createUploadGate`, which hands slots to at most `UPLOAD_CONCURRENCY` uploads at once and queues the rest on their temp files. `api/src/modules/documents/documents.routes.js` reads the temp file only inside that gate, then sniffs, parses pages, encrypts and stores, so peak memory is bounded by the gate rather than by the number of open requests. The default `UPLOAD_MAX_BYTES` drops from 25 MiB to 10 MiB, and `UPLOAD_CONCURRENCY` defaults to 2, accepted only as an integer from 1 to 8. Covered by new `api/tests/upload.test.js` (5 tests: temp-file streaming and cleanup, oversize with no leftover temp file, empty with no leftover temp file, gate concurrency and order, and slot release after an error), 3 new config tests, and a temp-file cleanup assertion in `api/tests/documents.test.js`. `npm test` passes 112 of 112. The PDF parse still runs `pdf-lib` on the bytes, so CPU cost remains for a crafted PDF, but it is now bounded by the gate and the page cap instead of by request count.
 
 ### F-04 (Medium) - Rate limiter is in-memory, per process, and never evicts
 
@@ -163,7 +164,7 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 
 **Why 403 on rows 6 and 10 is correct and not a leak:** the caller is already a confirmed member of that organisation, so telling them their role is too low reveals nothing they cannot already read from `GET /v1/me/organisations`. A non-member never reaches `requireRole`, because `requireMembership` answers 404 first.
 
-**Verified by test, not only by reading:** the contract test authenticates as organisation A and probes all 12 org-scoped paths with organisation B's identifiers, expecting 404 and the `not_found` code. It also covers a foreign project id inside the caller's own org, a list filter pointing at another org, a token issued to another user, an orphan user with no organisation, an unknown route, and a request with no credential. Result: 29 pass, 0 fail at review time, 64 pass, 0 fail after 7a-i and 7a-ii on 17 Dec 2026, 104 pass, 0 fail after the F-07 fix on 18 Dec 2026.
+**Verified by test, not only by reading:** the contract test authenticates as organisation A and probes all 12 org-scoped paths with organisation B's identifiers, expecting 404 and the `not_found` code. It also covers a foreign project id inside the caller's own org, a list filter pointing at another org, a token issued to another user, an orphan user with no organisation, an unknown route, and a request with no credential. Result: 29 pass, 0 fail at review time, 64 pass, 0 fail after 7a-i and 7a-ii on 17 Dec 2026, 112 pass, 0 fail after the F-03 fix on 18 Dec 2026.
 
 ---
 
@@ -174,17 +175,17 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 | Filename is untrusted | Pass | Stored filename is `document-<ULID>.<ext from server-sniffed mime>`, never the client name (`documents.routes.js:286-289`) |
 | Declared content type is untrusted | Pass | `sniffMime` reads magic bytes only: PDF, JPEG, PNG, HEIC (`sniff.js:22-36`) |
 | Only allowed types stored | Pass | `isAllowed` checked after sniff, else 415 (`documents.routes.js:60-61`) |
-| Size cap enforced while streaming | Pass | busboy `fileSize` limit, `tooLarge` flag, 413 on exceed (`upload.js:28, 53-55, 82`) |
-| Part and field caps | Pass | `files: 1, fields: 10, parts: 12`, field name 64 chars, value 300 (`upload.js:28, 39-40`) |
-| Empty file refused | Pass | `file_empty` 400 (`upload.js:84`) |
-| Page cap enforced | Pass | `countPages` then 422 over 120 pages (`documents.routes.js:63-66`) |
+| Size cap enforced while streaming | Pass | busboy `fileSize` limit, `tooLarge` flag, 413 on exceed (`upload.js:56, 118-121, 147`) |
+| Part and field caps | Pass | `files: 1, fields: 10, parts: 12`, field name 64 chars, value 300 (`upload.js:56, 82-85`) |
+| Empty file refused | Pass | `file_empty` 400 (`upload.js:73`) |
+| Page cap enforced | Pass | `countPages` then 422 over 120 pages (`documents.routes.js:74-77`) |
 | Unreadable PDF handled honestly | Pass | Stored as `unreadable` with a reason, not as good (`pages.js:25-27`) |
 | Storage key not user controlled | Pass | Built from server ULIDs: `org/<orgId>/doc/<docId>/<versionId>.bin` (`storage.js:54-56`) |
 | Path traversal blocked | Pass | `resolveKey` refuses any key outside the storage root (`storage.js:16-24`) |
-| Failed transaction cleans the file | Pass | `storage.remove` in the catch (`documents.routes.js:112-115`) |
+| Failed transaction cleans the file | Pass | `storage.remove` in the catch (`documents.routes.js:122-125`) |
 | Duplicate bytes reuse a version | Pass | Unique key `u_dv_doc_sha`, lookup before insert (`documents.repo.js:27-37`) |
-| Whole file in memory | **Finding F-03** | `upload.js:50-72` |
-| PDF parse cost on untrusted input | **Finding F-03** | `pages.js:15` |
+| Whole file in memory | Pass, fixed under F-03 | Streamed to a private temp file, read inside the upload gate (`upload.js:101-151`, `uploadGate.js:9-49`) |
+| PDF parse cost on untrusted input | Reduced under F-03 | `pdf-lib` still parses, now inside a 2-slot gate with the 120-page cap (`documents.routes.js:64-78`, `pages.js:15`) |
 
 ---
 
@@ -258,6 +259,6 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 | 7a-ii (done 17 Dec 2026) | F-11 closed (both tenancy probes added) plus the auth and upload negative cases listed in the satellite |
 | 7c-i | Data protection draft, separate document |
 | 7d-i (done 18 Dec 2026) | F-09 proxy log note, F-12 headers at the proxy, F-13 one-hour token window, and the F-07 Firebase sign-up setting recorded; the API-side F-07 invite gate was fixed separately on 18 Dec 2026 |
-| A small fix slice (F-01 done 17 Dec 2026, F-02, F-05, F-06, and F-07 done 18 Dec 2026) | All five config and auth follow-ups fixed |
+| A small fix slice (F-01 done 17 Dec 2026, F-02, F-03, F-05, F-06, and F-07 done 18 Dec 2026) | All six config, auth, and upload follow-ups fixed |
 
-F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-05, F-06, and F-07 are fixed too. The remaining Medium findings are F-03 (upload buffering) and F-04 (in-memory rate limiter).
+F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-03, F-05, F-06, and F-07 are fixed too. The remaining Medium finding is F-04 (in-memory rate limiter).

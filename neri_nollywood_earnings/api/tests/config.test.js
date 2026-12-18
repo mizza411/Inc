@@ -23,6 +23,8 @@ const CLEARED_KEYS = [
   'STORAGE_ENCRYPTION_KEY',
   'TRUST_PROXY',
   'CORS_ORIGIN',
+  'UPLOAD_MAX_BYTES',
+  'UPLOAD_CONCURRENCY',
 ];
 
 function runConfig(overrides) {
@@ -33,7 +35,7 @@ function runConfig(overrides) {
     Object.assign(env, overrides || {});
 
     const script = `const { env } = require(${JSON.stringify(CONFIG_PATH)});
-process.stdout.write(JSON.stringify({ authMode: env.authMode, nodeEnv: env.nodeEnv, trustProxy: env.trustProxy, corsOrigin: env.corsOrigin }));`;
+process.stdout.write(JSON.stringify({ authMode: env.authMode, nodeEnv: env.nodeEnv, trustProxy: env.trustProxy, corsOrigin: env.corsOrigin, uploadBytes: env.uploads.maxBytes, uploadPages: env.uploads.maxPages, uploadConcurrency: env.uploads.concurrency }));`;
 
     return spawnSync(process.execPath, ['-e', script], { cwd: dir, env, encoding: 'utf8' });
   } finally {
@@ -166,4 +168,29 @@ test('config accepts an explicit CORS_ORIGIN outside production', () => {
   const result = runConfig({ FIREBASE_PROJECT_ID: 'demo-neri', CORS_ORIGIN: 'http://localhost:3000' });
   assert.equal(result.status, 0, result.stderr);
   assert.equal(JSON.parse(result.stdout).corsOrigin, 'http://localhost:3000');
+});
+
+test('config defaults uploads to 10 MiB and 2 concurrent processing slots', () => {
+  const result = runConfig({ FIREBASE_PROJECT_ID: 'demo-neri' });
+  assert.equal(result.status, 0, result.stderr);
+  const out = JSON.parse(result.stdout);
+  assert.equal(out.uploadBytes, 10 * 1024 * 1024);
+  assert.equal(out.uploadPages, 120);
+  assert.equal(out.uploadConcurrency, 2);
+});
+
+test('config accepts an integer UPLOAD_CONCURRENCY from 1 to 8', () => {
+  for (const raw of ['1', '4', '8']) {
+    const result = runConfig({ FIREBASE_PROJECT_ID: 'demo-neri', UPLOAD_CONCURRENCY: raw });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout).uploadConcurrency, Number(raw));
+  }
+});
+
+test('config refuses boolean, zero, negative, fractional, or oversized UPLOAD_CONCURRENCY', () => {
+  for (const raw of ['true', 'false', '0', '-1', '1.5', '9', 'two']) {
+    const result = runConfig({ FIREBASE_PROJECT_ID: 'demo-neri', UPLOAD_CONCURRENCY: raw });
+    assert.notEqual(result.status, 0, `expected refusal for UPLOAD_CONCURRENCY=${raw}`);
+    assert.match(result.stderr, /UPLOAD_CONCURRENCY must be an integer from 1 to 8/);
+  }
 });

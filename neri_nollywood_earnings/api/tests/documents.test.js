@@ -3,6 +3,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const h = require('./helpers/testServer');
 
@@ -30,11 +31,17 @@ async function upload(file, fields, user) {
 }
 
 test('a photograph of a contract is stored and comes back once, then never again', async () => {
+  const tempBefore = new Set(fs.readdirSync(os.tmpdir()));
   const res = await upload({ field: 'file', name: 'contract-1.png', type: 'image/png', buffer: PNG_1PX });
   assert.equal(res.status, 201, res.text);
   assert.equal(res.json.data.status, 'uploaded');
   assert.equal(res.json.data.page_count, 1);
   assert.equal(res.json.data.mime, 'image/png');
+
+  const leaked = fs
+    .readdirSync(os.tmpdir())
+    .filter((name) => name.startsWith('neri-upload-') && !tempBefore.has(name));
+  assert.deepEqual(leaked, [], 'a successful upload must remove its temp file');
 
   const docId = res.json.data.id;
 
