@@ -130,8 +130,16 @@ class AgentRunModal(tk.Toplevel):
         self.update_idletasks()
         self._center_on_parent(master)
 
+    def _release_grab(self) -> None:
+        """Guaranteed grab release, safe to call when no grab is held (INC-HUB-WINCTRL-1)."""
+        try:
+            self.grab_release()
+        except tk.TclError:
+            pass
+
     def destroy(self) -> None:  # type: ignore[override]
         cb = None
+        self._release_grab()
         if not self._closed_notified and self._on_closed is not None:
             self._closed_notified = True
             cb = self._on_closed

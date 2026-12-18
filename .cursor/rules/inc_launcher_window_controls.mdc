@@ -1,0 +1,30 @@
+---
+description: Inc Launcher windows keep one Tk root, no stray modal grab, and working title-bar controls.
+alwaysApply: true
+---
+
+# Inc Launcher - window controls (one root, no stray grab)
+
+Applies to windows in `inc_launcher/`: the Hub, its modals, and its secondary windows. This is a project rule for this repo only.
+
+## Do
+
+- Keep one `tk.Tk()` root per process, on one UI thread, with a real `mainloop()`. Do not build the visible window as a Toplevel over a withdrawn root.
+- Give the main window a taskbar presence so minimize and maximize work.
+- Release any `grab_set()` before the grabbing window is destroyed. A modal that opens over the Hub must release its grab on every exit path, including destroy, Not now, Start, and protocol close.
+- Open the Ask people / owners modal on demand from the tray, not forced on every Hub open.
+- Pass an explicit parent to the tray-close banner, or use toast-only mode. The banner must never create a second `tk.Tk()` root.
+- Prove the three native controls (minimize, maximize, close) with a one-app smoke. Do not restart Project Manager to prove it.
+
+## Don't
+
+- Do not leave a modal grab on the Hub after the modal closes.
+- Do not create a second `tk.Tk()` in the same process.
+- Do not call `update()` in a hand-rolled loop in place of `mainloop()`.
+- Do not change another app or another track while fixing this window.
+
+## Example
+
+Wrong: the Hub is a Toplevel over a withdrawn root, and the Ask modal grabs on every open, so the title bar is dead.
+
+Right: one visible root with `mainloop()`, the Ask modal opens on demand and releases its grab, and the smoke confirms minimize, maximize and close all work.
