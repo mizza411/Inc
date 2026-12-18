@@ -8,18 +8,48 @@ function asyncHandler(fn) {
 
 /**
  * Fixed-window counter kept in memory. Adequate for a single API process and
- * for the demo. A second API replica makes this per-process, which is why the
- * counter is behind one function and not copied into each route.
+ * for the demo. The bucket map is swept lazily on each hit so expired windows
+ * do not accumulate, and its size is capped so a flood of distinct keys cannot
+ * grow it without bound. A second API replica still needs a shared store, which
+ * is a tracked build item, not a demo blocker. Phase 7b finding F-04.
+ *
+ * Options:
+ * - maxBuckets: hard ceiling on distinct keys. Oldest-inserted entries are
+ *   evicted first, so a spoofed-IP flood cannot leak memory without bound.
+ * - sweepIntervalMs: how often a hit triggers a sweep of expired windows.
  */
-function createRateLimiter() {
+function createRateLimiter(options) {
+  const opts = options || {};
+  const maxBuckets = Math.max(1, Number(opts.maxBuckets) || 10000);
+  const sweepIntervalMs = Math.max(1, Number(opts.sweepIntervalMs) || 60000);
   const buckets = new Map();
+  let lastSweepAt = 0;
+
+  function sweep(now) {
+    for (const [key, bucket] of buckets) {
+      if (bucket.resetAt <= now) buckets.delete(key);
+    }
+    lastSweepAt = now;
+  }
+
+  function enforceCap() {
+    while (buckets.size > maxBuckets) {
+      const oldestKey = buckets.keys().next().value;
+      buckets.delete(oldestKey);
+    }
+  }
 
   function hit(key, limit, windowMs) {
     const now = Date.now();
+    if (now - lastSweepAt >= sweepIntervalMs) {
+      sweep(now);
+    }
+
     const bucket = buckets.get(key);
 
     if (!bucket || bucket.resetAt <= now) {
       buckets.set(key, { count: 1, resetAt: now + windowMs });
+      enforceCap();
       return { allowed: true, remaining: limit - 1 };
     }
 
@@ -49,9 +79,14 @@ function createRateLimiter() {
 
   function reset() {
     buckets.clear();
+    lastSweepAt = 0;
   }
 
-  return { hit, middleware, reset };
+  function stats() {
+    return { size: buckets.size, maxBuckets, sweepIntervalMs, lastSweepAt };
+  }
+
+  return { hit, middleware, reset, sweep, stats };
 }
 
 module.exports = { asyncHandler, createRateLimiter };

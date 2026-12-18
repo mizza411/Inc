@@ -237,7 +237,7 @@ Run these in order. Each one catches a different failure.
 |---|---|---|
 | API alive | `Invoke-RestMethod http://127.0.0.1:4000/healthz` | `status: ok` |
 | Auth closed | `Invoke-WebRequest http://127.0.0.1:4000/v1/me` | 401 |
-| Tests green | `cd api; npm test` | 112 pass, 0 fail |
+| Tests green | `cd api; npm test` | 118 pass, 0 fail |
 | Sign in | open 5173, enter `demo-owner-a` | project list opens |
 | Create project | use the form | 201, project appears |
 | Add performer | add a cast row | 201, row appears |
@@ -332,7 +332,7 @@ These are the reasons this runbook is not a production recipe. Each one is alrea
 | Log rotation | None. Console only | Disk fills, and there is no retained log |
 | CORS | F-06 fixed 18 Dec 2026: origin defaults to `http://localhost:5173` outside production and production requires an explicit origin, never `*` | Set the exact web origin on deploy, and keep `X-Dev-*` headers off outside dev |
 | `trust proxy` | F-05 fixed 18 Dec 2026: integer hop count 0 to 10 only, never `true` | Still set the true hop count behind a proxy or client IP is wrong |
-| Rate limiter | F-04, in memory and per process | One API process only, or move to a shared store |
+| Rate limiter | F-04 fixed 18 Dec 2026: bucket map swept of expired windows and capped at 10 000 keys | Still in memory and per process, so one API process only, or move to a shared store |
 | Backups | No job. 7d-ii is parked | No restore has been drilled |
 | NDPA registration and DPCO | 7c-ii is parked | Not ready for a paying customer |
 

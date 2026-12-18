@@ -10,14 +10,14 @@
 
 ## 1. Findings summary
 
-16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02, F-03, F-05, F-06, and F-07 were fixed in follow-ups on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 9 remain open (1 Medium, 5 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
+16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02, F-03, F-04, F-05, F-06, and F-07 were fixed in follow-ups on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 8 remain open (5 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
 
 | ID | Severity | Title | Area |
 |---|---|---|---|
 | F-01 | High | Dev auth mode is the default when `NODE_ENV` is not exactly `production` (fixed 17 Dec 2026) | Auth and config |
 | F-02 | Medium | Unknown-kid JWKS fetch has no cooldown and no timeout (fixed 18 Dec 2026) | Auth |
 | F-03 | Medium | Uploads are buffered whole in memory and parsed before the cap helps (fixed 18 Dec 2026) | Upload |
-| F-04 | Medium | Rate limiter is in-memory, per process, and never evicts | Rate limiting |
+| F-04 | Medium | Rate limiter is in-memory, per process, and never evicts (fixed 18 Dec 2026) | Rate limiting |
 | F-05 | Medium | `trust proxy` true trusts every hop when enabled (fixed 18 Dec 2026) | Config and rate limiting |
 | F-06 | Medium | CORS origin defaults to `*` and allows `X-Dev-User` (fixed 18 Dec 2026) | Config |
 | F-07 | Medium | Any verified identity can create an active `app_user` row on bootstrap (fixed 18 Dec 2026) | Auth and tenancy |
@@ -58,6 +58,7 @@
 - **Evidence:** `api/src/http/middleware.js:14-55`. The `buckets` Map is never swept, so an entry stays forever after its window passes. The limiter is created once per router module (`documents.routes.js:21`). The comment at line 10 already admits the per-process limit.
 - **Risk:** with more than one API process the limit is per process. With `TRUST_PROXY=1` and F-05, spoofed IPs create unbounded distinct keys, which is also a slow memory leak. Keys are only `method + path + user-or-ip`, so normal traffic stays small.
 - **Recommendation:** sweep expired buckets on a timer or cap the Map size. Move to a shared store (MySQL or Redis) when the API gets a second replica. Track as a build item, not a demo blocker.
+- **Fixed (18 Dec 2026):** `api/src/http/middleware.js` now sweeps expired buckets lazily on each `hit` (every `sweepIntervalMs`, default 60 000) and caps the map at `maxBuckets` distinct keys (default 10 000), evicting the oldest-inserted entry first so a spoofed-IP flood cannot grow it without bound. `createRateLimiter` accepts `{ maxBuckets, sweepIntervalMs }`, exposes `sweep(now)` and `stats()`, and `reset()` now clears the sweep clock too. The `middleware` return shape and the `429` with `Retry-After` are unchanged. Covered by new `api/tests/rateLimit.test.js` (6 tests: limit and retry-after, lazy sweep of expired windows, cap with oldest-first eviction, explicit sweep, reset, and the 429 middleware path). `npm test` passes 118 of 118. The shared store (MySQL or Redis) for a second API replica remains a tracked build item, not a demo blocker, as the comment and runbook record.
 
 ### F-05 (Medium) - `trust proxy` true trusts every hop when enabled (fixed 18 Dec 2026)
 
@@ -164,7 +165,7 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 
 **Why 403 on rows 6 and 10 is correct and not a leak:** the caller is already a confirmed member of that organisation, so telling them their role is too low reveals nothing they cannot already read from `GET /v1/me/organisations`. A non-member never reaches `requireRole`, because `requireMembership` answers 404 first.
 
-**Verified by test, not only by reading:** the contract test authenticates as organisation A and probes all 12 org-scoped paths with organisation B's identifiers, expecting 404 and the `not_found` code. It also covers a foreign project id inside the caller's own org, a list filter pointing at another org, a token issued to another user, an orphan user with no organisation, an unknown route, and a request with no credential. Result: 29 pass, 0 fail at review time, 64 pass, 0 fail after 7a-i and 7a-ii on 17 Dec 2026, 112 pass, 0 fail after the F-03 fix on 18 Dec 2026.
+**Verified by test, not only by reading:** the contract test authenticates as organisation A and probes all 12 org-scoped paths with organisation B's identifiers, expecting 404 and the `not_found` code. It also covers a foreign project id inside the caller's own org, a list filter pointing at another org, a token issued to another user, an orphan user with no organisation, an unknown route, and a request with no credential. Result: 29 pass, 0 fail at review time, 64 pass, 0 fail after 7a-i and 7a-ii on 17 Dec 2026, 112 pass, 0 fail after the F-03 fix on 18 Dec 2026, 118 pass, 0 fail after the F-04 fix on 18 Dec 2026.
 
 ---
 
@@ -259,6 +260,6 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 | 7a-ii (done 17 Dec 2026) | F-11 closed (both tenancy probes added) plus the auth and upload negative cases listed in the satellite |
 | 7c-i | Data protection draft, separate document |
 | 7d-i (done 18 Dec 2026) | F-09 proxy log note, F-12 headers at the proxy, F-13 one-hour token window, and the F-07 Firebase sign-up setting recorded; the API-side F-07 invite gate was fixed separately on 18 Dec 2026 |
-| A small fix slice (F-01 done 17 Dec 2026, F-02, F-03, F-05, F-06, and F-07 done 18 Dec 2026) | All six config, auth, and upload follow-ups fixed |
+| A small fix slice (F-01 done 17 Dec 2026, F-02, F-03, F-04, F-05, F-06, and F-07 done 18 Dec 2026) | All seven config, auth, upload, and rate-limit follow-ups fixed |
 
-F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-03, F-05, F-06, and F-07 are fixed too. The remaining Medium finding is F-04 (in-memory rate limiter).
+F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-03, F-04, F-05, F-06, and F-07 are fixed too. No Medium findings remain open. The remaining findings are the five Low (F-08, F-09, F-10, F-12, F-13) and three Informational (F-14, F-15, F-16).
