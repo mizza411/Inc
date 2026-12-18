@@ -53,6 +53,12 @@ Bootstrap is also fail-closed in the data layer. `POST /v1/session/bootstrap` cr
 - Docker Desktop only if you use the compose MySQL. The drill for backups is parked because its Linux engine returned HTTP 500, so do not assume it is up.
 - A free port 4000 for the API and 5173 for the Vite dev server.
 
+The lockfile deliberately resolves from `registry.npmmirror.com`, and every one
+of its 86 entries carries a sha512 `integrity` hash, so content is pinned. This
+is an accepted choice, not a vulnerability (F-14). To switch to the official
+registry, delete `package-lock.json` and run `npm install` with
+`--registry=https://registry.npmjs.org`, then re-verify the test suite.
+
 ---
 
 ## 3. First deploy, step by step

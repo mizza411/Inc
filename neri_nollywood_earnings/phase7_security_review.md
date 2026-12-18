@@ -10,7 +10,7 @@
 
 ## 1. Findings summary
 
-16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02, F-03, F-04, F-05, F-06, F-07, F-08, and F-10 were fixed in follow-ups on 18 December 2026, F-09 and F-13 were closed by runbook notes on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 4 remain open (1 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
+16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02, F-03, F-04, F-05, F-06, F-07, F-08, and F-10 were fixed in follow-ups on 18 December 2026, F-09, F-13, F-14, and F-15 were closed by documentation on 18 December 2026, F-11 was closed by the 7a-ii integration tests on 17 December 2026, and F-16 is deferred to the slice 6i audit viewer, so 2 remain open (1 Low, 1 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
 
 | ID | Severity | Title | Area |
 |---|---|---|---|
@@ -27,9 +27,9 @@
 | F-11 | Low | 2 of 12 org-scoped endpoints are not in the tenancy contract test (fixed 17 Dec 2026) | Tests |
 | F-12 | Low | No security headers beyond CORS and nosniff on downloads | HTTP |
 | F-13 | Low | JWT checks: no `nbf`, no `iat` sanity, no revocation (documented 18 Dec 2026) | Auth |
-| F-14 | Info | Lockfile resolves from `registry.npmmirror.com`, 86 of 86 entries carry sha512 integrity | Supply chain |
-| F-15 | Info | Default `npm audit` fails on the mirror, official registry returns 0 vulnerabilities | Supply chain |
-| F-16 | Info | Document view is not logged and `ua_hash` is never populated | Audit trail |
+| F-14 | Info | Lockfile resolves from `registry.npmmirror.com`, 86 of 86 entries carry sha512 integrity (documented 18 Dec 2026) | Supply chain |
+| F-15 | Info | Default `npm audit` fails on the mirror, official registry returns 0 vulnerabilities (documented 18 Dec 2026) | Supply chain |
+| F-16 | Info | Document view is not logged and `ua_hash` is never populated (deferred to slice 6i) | Audit trail |
 
 ### F-01 (High) - Dev auth mode is the default when `NODE_ENV` is not exactly `production` (fixed 17 Dec 2026)
 
@@ -127,18 +127,21 @@
 - **Evidence:** all 86 `resolved` URLs in `package-lock.json` point at `registry.npmmirror.com`. All 86 entries carry an `integrity` hash (sha512).
 - **Risk:** low. Integrity hashes pin content, so a mirror cannot silently swap bytes. The mirror is still a third party for availability and metadata.
 - **Recommendation:** be deliberate. Either accept the mirror or regenerate the lockfile against `registry.npmjs.org`. Not a vulnerability.
+- **Closed (18 Dec 2026):** the deploy runbook records the deliberate mirror choice and the command to regenerate against `registry.npmjs.org`. No code change.
 
 ### F-15 (Info) - `npm audit` default registry fails, official registry returns 0 vulnerabilities
 
 - **Evidence:** `npm audit --omit=dev` against the configured mirror returned `[NOT_IMPLEMENTED] /-/npm/v1/security/* not implemented yet` (HTTP 404 from `registry.npmmirror.com`), exit code 1. Re-run with `--registry=https://registry.npmjs.org` returned `found 0 vulnerabilities`, exit code 0.
 - **Risk:** none from the packages. The mirror cannot answer audit queries, so a plain `npm audit` on this machine is not a working check.
 - **Recommendation:** record the official-registry command in the README or runbook so the check is repeatable. Five direct dependencies: `busboy`, `dotenv`, `express`, `mysql2`, `pdf-lib`.
+- **Closed (18 Dec 2026):** the README now records the `npm audit --omit=dev --registry=https://registry.npmjs.org` command and the five direct dependencies. No code change.
 
 ### F-16 (Info) - Document view is not logged and `ua_hash` is never populated
 
 - **Evidence:** `documents.routes.js` calls `logAccess` on upload (`grant`, line 149) and on download (line 293). `GET /v1/orgs/:orgId/documents/:docId` does not write a `view` row, although the enum allows it. `ua_hash` is never passed, so it is always null.
 - **Risk:** none today. The audit viewer (later slice 6i) will show gaps if it expects view events.
 - **Recommendation:** decide when the audit viewer is built whether a metadata read counts as a view.
+- **Deferred (18 Dec 2026):** to slice 6i, the audit viewer. The decision on whether a metadata read counts as a view belongs there, not now. No code change.
 
 ---
 
@@ -266,4 +269,4 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 | 7d-i (done 18 Dec 2026) | F-09 proxy log note, F-12 headers at the proxy, F-13 one-hour token window, and the F-07 Firebase sign-up setting recorded; the API-side F-07 invite gate was fixed separately on 18 Dec 2026 |
 | A small fix slice (F-01 done 17 Dec 2026, F-02, F-03, F-04, F-05, F-06, and F-07 done 18 Dec 2026) | All seven config, auth, upload, and rate-limit follow-ups fixed |
 
-F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-03, F-04, F-05, F-06, F-07, F-08, and F-10 are fixed too, and F-09 and F-13 are closed by runbook notes. No Medium findings remain open. The one remaining Low is F-12 (no security headers), which stays deferred until a real deploy, and the three Informational findings are F-14, F-15, and F-16.
+F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-03, F-04, F-05, F-06, F-07, F-08, and F-10 are fixed too, and F-09, F-13, F-14, and F-15 are closed by documentation. No Medium findings remain open. The one remaining Low is F-12 (no security headers), which stays deferred until a real deploy, and the one remaining Informational finding is F-16 (deferred to the slice 6i audit viewer).

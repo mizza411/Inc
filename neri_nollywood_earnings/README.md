@@ -90,6 +90,20 @@ npm test
 121 tests. The tenancy contract test walks every shipped endpoint as organisation
 A against organisation B ids and asserts `404`, never `403`, never `200`.
 
+## Dependency check
+
+The configured npm mirror (`registry.npmmirror.com`) cannot answer audit
+queries, so a plain `npm audit` fails there. Run the check against the official
+registry instead:
+
+```
+cd api
+npm audit --omit=dev --registry=https://registry.npmjs.org
+```
+
+Last run (18 December 2026): `found 0 vulnerabilities`, exit code 0. Five direct
+dependencies: `busboy`, `dotenv`, `express`, `mysql2`, `pdf-lib`.
+
 ## Honest status
 
 - Tests ran against a throwaway MySQL 8 on 3307, not Docker, because Docker
@@ -109,9 +123,11 @@ A against organisation B ids and asserts `404`, never `403`, never `200`.
   data out of dev and test.
 - The security review (17 December 2026) is at `phase7_security_review.md`.
   F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08, and F-10 were fixed on 17 and
-  18 December 2026, F-09 and F-13 were closed by runbook notes, and F-11 was
-  closed by the integration tests. 4 findings remain open (1 Low, 3
-  Informational). `TRUST_PROXY` is an integer hop count from 0 to 10, default
+  18 December 2026, F-09, F-13, F-14, and F-15 were closed by documentation, and
+  F-11 was closed by the integration tests. 2 findings remain open (1 Low, 1
+  Informational), both deferred: F-12 (no security headers, until a real deploy)
+  and F-16 (document view logging, until the slice 6i audit viewer). `TRUST_PROXY`
+  is an integer hop count from 0 to 10, default
   `0`, and refuses boolean or malformed values. `CORS_ORIGIN` defaults to
   `http://localhost:5173` outside production, is required in production, and
   never accepts `*`. The `X-Dev-*` headers are advertised only in dev mode.
