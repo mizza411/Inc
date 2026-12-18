@@ -4,6 +4,7 @@
 **Scope:** the shipped surface of Phase 6 slices 1 to 3. The MySQL schema in `api/migrations/001_init.sql`, every route and repository in `api/src`, the local storage adapter, the audit writer, the config, and the web API client. Read against Phase 3 section 5.1 (NDPA aligned) and Phase 4 section 3.11 (sensitive fields and retention).
 **Out of scope:** extraction, obligations and reporting (slices 4 to 6 not built), the performer portal (not built), deployment and backups (7d), a DPIA, and any legal opinion.
 **Method:** read all files in `api/src`, the migration, `.env.example`, the web `api.js`, and the Phase 3 and Phase 4 data protection sections. Ran `npm test` once to confirm the code under review is the tested code (64 pass, 0 fail). No product code was changed in this pass.
+**Fix note (18 December 2026):** D-01 was fixed in a follow-up slice after this review. See the D-01 heading and section 12. The other 10 findings remain open.
 **Nature of this document:** a written review by the agent. It is not legal advice, not a DPIA, and not a DPCO opinion. Every retention length below is a proposal, not a legal requirement.
 
 ---
@@ -13,7 +14,7 @@
 - The **organisation** is the controller for its cast, project and contract records. The **platform** is the processor for those records.
 - The **platform** is the controller for account identity (Firebase uid, email, display name), session metadata, download tokens, the document access log and the audit log.
 - A **performer** is a data subject, not a user. The performer portal is not built, so no performer can log in and no performer has a route.
-- Nine tables are stored. The contract, licence, mandate and evidence bytes are stored as plain files under `storage/org/<orgId>/doc/<docId>/<versionId>.bin`.
+- Nine tables are stored. At the time of this review the contract, licence, mandate and evidence bytes were stored as plain files under `storage/org/<orgId>/doc/<docId>/<versionId>.bin`. D-01 was fixed on 18 December 2026, so those files are now AES-256-GCM envelopes and MySQL tablespaces are encrypted with `keyring_file` when the keyring is active.
 - The never-collected list holds. No bank detail, BVN, national ID, home address, next of kin, raw phone number, password, card number, or public document link is stored anywhere in slices 1 to 3.
 - Retention is a **proposal with no enforcement**. There is no pruning job, no TTL, and no deletion route. `document.deleted_at` exists and is never written. Today the effective retention is indefinite.
 - This split is a working position carried from Phase 3, not a legal determination. 7c-ii is where a licensed DPCO confirms it.
@@ -134,19 +135,20 @@ For the local demo the proposal is to keep the data and say plainly that retenti
 | DPIA | None | Not written |
 | Registration and annual return | Not started | 7c-ii |
 | Cross-border transfer | Firebase Auth is a Google service, so account identity leaves Nigeria | No transfer basis recorded |
-| Encryption at rest | Local bytes are plain files and MySQL is plain | N-SEC-01 is not met |
+| Encryption at rest | Local file bytes are AES-256-GCM envelopes and MySQL tablespaces encrypt with `keyring_file` (D-01 fixed 18 Dec 2026) | N-SEC-01 still has no TLS in transit and no backup job, so the full requirement is not met |
 
 ---
 
 ## 8. Findings
 
-**1 High, 5 Medium, 4 Low, 1 Informational.** None was fixed in this pass, because 7c-i is review and write-up only.
+**1 High, 5 Medium, 4 Low, 1 Informational when the review was written.** None was fixed in the review pass itself, because 7c-i is review and write-up only. D-01 was fixed in a follow-up on 18 December 2026, so 10 remain open: 5 Medium, 4 Low, 1 Informational.
 
-### D-01 (High) - Contract bytes and the database are stored unencrypted at rest
+### D-01 (High) - Contract bytes and the database are stored unencrypted at rest (fixed 18 Dec 2026)
 
 - **Evidence:** `api/src/lib/storage.js:26-31` writes the uploaded buffer with `fsp.writeFile` to a plain file under `storage/`. MySQL runs with its default storage, no tablespace encryption is configured, and `.env.example` sets no encryption option.
 - **Risk:** Phase 3 N-SEC-01 requires encryption at rest for documents, database and backups. Anyone with read access to the disk or a stolen laptop gets the contracts in clear. That is the leak the product exists to prevent.
 - **Recommendation:** before any hosted deployment, encrypt the storage adapter (or use a disk with encryption at rest), enable MySQL encryption, and record the choice in 7d-i. For the local demo, accept the risk and say so. Do not describe the vault as encrypted at rest until this is fixed.
+- **Fix (18 Dec 2026):** `api/src/lib/storage.js` encrypts every uploaded buffer with AES-256-GCM (`NERIENC1` envelope: magic, 12-byte IV, 16-byte tag, ciphertext) and binds the storage key as additional authenticated data, so a moved or tampered file fails to decrypt. `STORAGE_ENCRYPTION_KEY` is required when `NODE_ENV=production` (fail-closed in `api/src/config.js`), a dev-only fixed key is used otherwise, and `api/src/modules/documents/documents.routes.js` decrypts before sending headers so a bad envelope is a clean 500. `api/scripts/encrypt-storage.js` migrates legacy plaintext files in place. MySQL tablespace encryption is enabled by `keyring_file` in `api/docker-compose.yml` with `--default_table_encryption=ON`, and `api/scripts/encrypt-db.js` refuses to run without an active keyring, alters remaining tables, and verifies them. Verified on a throwaway MySQL 8.0.39 on port 3308 with keyring_file active: migrations under `default_table_encryption=ON` left 12 of 12 tables encrypted, and on a second schema with the default OFF `encrypt-db.js` altered 12 tables and verified 12, then reran as 0 altered and 12 already encrypted. Against the plain port 3307 server it refused with exit 1. `npm test` passes 79 of 79. Limits still open: the local keyring file sits beside the dev data volume, production needs an external key manager or host disk encryption, TLS in transit is not built, and backups have no job or encryption yet. So D-01 is fixed for local file bytes and MySQL tablespaces, while N-SEC-01 as a whole is not yet met.
 
 ### D-02 (Medium) - Retention is a proposal with no enforcement
 
@@ -221,7 +223,7 @@ For the local demo the proposal is to keep the data and say plainly that retenti
 7. The breach notification route and who owns the 72-hour clock.
 8. Whether performer consent is needed for the free view, and how withdrawal works.
 9. Whether the 24-month audit and access log window is acceptable.
-10. Whether contract bytes may stay unencrypted on a local disk during a pilot.
+10. Whether contract bytes may stay unencrypted on a local disk during a pilot. (Moot for this build: D-01 was answered by encrypting storage and MySQL on 18 Dec 2026, not by a DPCO.)
 
 ---
 
@@ -240,3 +242,9 @@ For the local demo the proposal is to keep the data and say plainly that retenti
 ## 11. Done when
 
 The review names the controller, every stored field and who can read it, the never-collected list with proof, and retention marked as a proposal rather than a legal requirement. This document does all four. 7c-ii remains parked until a licensed DPCO answers section 9.
+
+---
+
+## 12. Follow-up fix record
+
+**D-01 fixed on 18 December 2026.** Contract bytes are encrypted at rest as AES-256-GCM envelopes in the local storage adapter, with the storage key bound as authenticated data. `STORAGE_ENCRYPTION_KEY` is required in production. Legacy plaintext files are migrated with `npm run encrypt-storage`. MySQL tablespace encryption is enabled via `keyring_file` in compose and `npm run encrypt-db`, verified live on a keyring-enabled MySQL 8.0.39 instance. `npm test` passes 79 of 79. This does not change the retention position in section 6, does not add a deletion route, and does not yet cover TLS in transit or encrypted backups.

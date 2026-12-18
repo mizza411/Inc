@@ -3,7 +3,14 @@
 services:
   mysql:
     image: mysql:8.0
-    command: --default-authentication-plugin=caching_sha2_password
+    # InnoDB tablespace encryption at rest (Phase 7c-i D-01). The keyring file
+    # sits in the MySQL data volume for this local dev stack only. A hosted
+    # deploy needs an external key manager or a host disk with encryption at rest.
+    command:
+      - --default-authentication-plugin=caching_sha2_password
+      - --early-plugin-load=keyring_file.so
+      - --keyring_file_data=/var/lib/mysql/keyring
+      - --default_table_encryption=ON
     environment:
       MYSQL_ROOT_PASSWORD: root-only-local
       MYSQL_DATABASE: neri

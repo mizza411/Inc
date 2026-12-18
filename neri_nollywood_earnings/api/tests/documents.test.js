@@ -2,6 +2,8 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const h = require('./helpers/testServer');
 
 const PNG_1PX = Buffer.from(
@@ -47,6 +49,34 @@ test('a photograph of a contract is stored and comes back once, then never again
 
   const replay = await h.api('GET', issued.json.data.url, { user: f.uidA });
   assert.equal(replay.status, 404, 'a download token must work exactly once');
+});
+
+test('uploaded document bytes are encrypted on disk and still download intact', async () => {
+  const tracer = Buffer.from('NERI-ON-DISK-TRACER-918273');
+  const body = Buffer.concat([PNG_1PX, tracer]);
+  const res = await upload({ field: 'file', name: 'encrypted.png', type: 'image/png', buffer: body });
+  assert.equal(res.status, 201, res.text);
+  const docId = res.json.data.id;
+
+  const storageDir = path.resolve(process.cwd(), process.env.STORAGE_ROOT);
+  const entries = fs.readdirSync(storageDir, { recursive: true });
+  const files = entries
+    .map((e) => String(e))
+    .filter((e) => e.endsWith('.bin'))
+    .map((e) => path.join(storageDir, e));
+  assert.ok(files.length > 0, 'expected at least one stored .bin file');
+  for (const file of files) {
+    const raw = fs.readFileSync(file);
+    assert.equal(raw.subarray(0, 8).toString('ascii'), 'NERIENC1', `${file} is not an envelope`);
+    assert.equal(raw.includes(tracer), false, `${file} holds plaintext bytes`);
+  }
+
+  const issued = await h.api('POST', `/v1/orgs/${f.orgA}/documents/${docId}/download-token`, { user: f.uidA });
+  assert.equal(issued.status, 200, issued.text);
+  const downloaded = await h.api('GET', issued.json.data.url, { user: f.uidA });
+  assert.equal(downloaded.status, 200);
+  assert.equal(downloaded.headers['content-length'], String(body.length));
+  assert.deepEqual(downloaded.buf, body);
 });
 
 test('a token cannot be redeemed by a different user', async () => {

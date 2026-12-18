@@ -284,11 +284,13 @@ router.get(
     if (!found) throw notFound('download_token_invalid');
 
     const ext = EXT_BY_MIME[found.mime] || 'bin';
-    res.setHeader('Content-Type', found.mime);
-    res.setHeader('Content-Length', String(found.byte_size));
-    res.setHeader('Content-Disposition', `attachment; filename="document-${found.document_id}.${ext}"`);
-    res.setHeader('Cache-Control', 'no-store, private');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
+    // Decrypt into memory before any header is sent, so a missing or tampered
+    // envelope is a clean 500 instead of a partial download. The upload path
+    // already caps a file at UPLOAD_MAX_BYTES, which bounds this read.
+    const bytes = await storage.read(found.storage_key);
+    if (bytes.length !== Number(found.byte_size)) {
+      throw new Error('stored document size does not match its version row');
+    }
 
     await documents.logAccess({
       orgId: found.org_id,
@@ -300,12 +302,12 @@ router.get(
       ipHash: hashIp(req.ip),
     });
 
-    const stream = storage.createReadStream(found.storage_key);
-    stream.on('error', () => {
-      if (!res.headersSent) res.status(500).end();
-      else res.destroy();
-    });
-    stream.pipe(res);
+    res.setHeader('Content-Type', found.mime);
+    res.setHeader('Content-Length', String(bytes.length));
+    res.setHeader('Content-Disposition', `attachment; filename="document-${found.document_id}.${ext}"`);
+    res.setHeader('Cache-Control', 'no-store, private');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.status(200).end(bytes);
   })
 );
 

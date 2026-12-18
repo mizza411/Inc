@@ -9,6 +9,8 @@
     "start": "node src/server.js",
     "migrate": "node scripts/migrate.js",
     "seed": "node scripts/seed.js",
+    "encrypt-storage": "node scripts/encrypt-storage.js",
+    "encrypt-db": "node scripts/encrypt-db.js",
     "test": "node --test --test-concurrency=1 \"tests/*.test.js\""
   },
   "engines": {

@@ -12,6 +12,8 @@ how to run what has been built.
 - `api/` - Node 20+ and Express (CommonJS), MySQL 8, no MongoDB, no `jose`.
   Firebase ID tokens verify with `node:crypto` over Google's JWKS, and download
   tokens are random hex hashed into MySQL so single use survives a restart.
+  Document bytes are stored as AES-256-GCM envelopes with the storage key bound
+  as additional authenticated data.
 - `web/` - React 18, Bootstrap 5, Vite. Development sign in is a placeholder
   that sends the test identity the API already trusts. Real Firebase sign in
   replaces that one header and nothing else.
@@ -41,10 +43,19 @@ $env:DB_PASSWORD = "change-me"
 $env:NODE_ENV = "development"
 $env:AUTH_MODE = "dev"
 $env:PHONE_HASH_PEPPER = "some-long-random-pepper"
+$env:STORAGE_ENCRYPTION_KEY = "64-hex-characters-or-base64-of-32-bytes"
 npm run migrate
 npm run seed
 npm start
 ```
+
+`STORAGE_ENCRYPTION_KEY` is required in production. Left blank, local dev uses
+a fixed non-secret key, so keep real contracts and real cast phone numbers out
+of dev and test databases. For an existing store with legacy plaintext files or
+unencrypted MySQL tables, run `npm run encrypt-storage` and `npm run encrypt-db`
+first. `encrypt-db` requires a MySQL server with `keyring_file` active and
+refuses otherwise. `api/docker-compose.yml` loads `keyring_file` and sets
+`default_table_encryption=ON` for new tables.
 
 3. Web.
 
@@ -66,7 +77,7 @@ $env:DB_PASSWORD = "change-me"
 npm test
 ```
 
-64 tests. The tenancy contract test walks every shipped endpoint as organisation
+79 tests. The tenancy contract test walks every shipped endpoint as organisation
 A against organisation B ids and asserts `404`, never `403`, never `200`.
 
 ## Honest status
@@ -78,9 +89,14 @@ A against organisation B ids and asserts `404`, never `403`, never `200`.
   `PHONE_HASH_PEPPER` is required in production.
 - Slice 4 (extraction) is not built. It is gated on twenty real contracts.
 - The data protection review (18 December 2026) is at
-  `phase7_data_protection_review.md`. It records 11 findings, and its two launch
-  blockers are D-01 (contract bytes and the database are not encrypted at rest)
-  and D-02 (retention is a proposal that no job enforces).
+  `phase7_data_protection_review.md`. It records 11 findings. D-01 (encryption
+  at rest) was fixed on 18 December 2026 for contract bytes (AES-256-GCM
+  envelopes) and MySQL tablespaces (`keyring_file`). Still open: D-02 (retention
+  is a proposal that no job enforces), D-03 (no deletion route), and the other
+  findings listed in that review. N-SEC-01 as a whole is not met yet because
+  TLS in transit and encrypted backups are not built, and the dev keyring file
+  sits on the data volume. Dev and test keys are fixed in source, so keep real
+  data out of dev and test.
 - The deploy runbook (18 December 2026) is at `phase7_deploy_runbook.md`. It
   covers the local stack only. Production is blocked on the gaps it lists, and
   the backup and restore drill (7d-ii) is parked because Docker Desktop's Linux

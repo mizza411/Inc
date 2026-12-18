@@ -19,6 +19,7 @@ process.env.STORAGE_ROOT = 'storage-test';
 process.env.UPLOAD_MAX_BYTES = String(1024 * 1024);
 process.env.UPLOAD_MAX_PAGES = '3';
 process.env.DOWNLOAD_TOKEN_TTL = '60';
+process.env.STORAGE_ENCRYPTION_KEY = process.env.STORAGE_ENCRYPTION_KEY || '22'.repeat(32);
 
 const { once } = require('node:events');
 const fs = require('node:fs');

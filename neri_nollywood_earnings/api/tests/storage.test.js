@@ -12,7 +12,10 @@ const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'neri-storage-test-'));
 process.env.NODE_ENV = 'development';
 process.env.AUTH_MODE = 'dev';
 process.env.STORAGE_ROOT = ROOT;
+process.env.STORAGE_ENCRYPTION_KEY = '22'.repeat(32);
 
+const crypto = require('../src/lib/crypto');
+const { migrateTree } = require('../scripts/encrypt-storage');
 const storage = require('../src/lib/storage');
 
 after(() => {
@@ -69,6 +72,72 @@ test('every storage operation refuses a key that escapes the storage root', asyn
 
   assert.equal(fs.existsSync(escapePath), false);
   assert.equal(fs.existsSync(path.join(ROOT, '..', `${path.basename(ROOT)}-evil`)), false);
+});
+
+test('storage writes an authenticated envelope, never the plaintext bytes', async () => {
+  const key = storage.documentKey('org-a', 'doc-enc', 'ver-1');
+  const body = Buffer.from('contract plaintext marker: ZEBRA-4417 must never be on disk', 'utf8');
+
+  await storage.put(key, body);
+  const onDisk = fs.readFileSync(path.resolve(ROOT, key));
+  assert.equal(onDisk.subarray(0, 8).toString('ascii'), 'NERIENC1');
+  assert.equal(onDisk.includes(Buffer.from('ZEBRA-4417')), false);
+  assert.ok(onDisk.length > body.length);
+
+  const secondKey = storage.documentKey('org-a', 'doc-enc', 'ver-2');
+  await storage.put(secondKey, body);
+  const second = fs.readFileSync(path.resolve(ROOT, secondKey));
+  assert.notDeepEqual(onDisk, second, 'a fresh IV must change the ciphertext');
+
+  assert.deepEqual(await storage.read(key), body);
+  assert.deepEqual(await readStream(storage.createReadStream(secondKey)), body);
+});
+
+test('storage refuses a tampered envelope or one moved to another storage key', async () => {
+  const key = storage.documentKey('org-a', 'doc-tamper', 'ver-1');
+  const body = Buffer.from('tamper-evident contract bytes', 'utf8');
+  await storage.put(key, body);
+
+  const full = path.resolve(ROOT, key);
+  const envelope = fs.readFileSync(full);
+  const tampered = Buffer.from(envelope);
+  tampered[tampered.length - 1] ^= 0xff;
+  fs.writeFileSync(full, tampered);
+  await assert.rejects(storage.read(key), /failed authentication/);
+  await assert.rejects(readStream(storage.createReadStream(key)), /failed authentication/);
+
+  const movedKey = storage.documentKey('org-a', 'doc-tamper', 'ver-2');
+  fs.mkdirSync(path.dirname(path.resolve(ROOT, movedKey)), { recursive: true });
+  fs.writeFileSync(path.resolve(ROOT, movedKey), envelope);
+  await assert.rejects(storage.read(movedKey), /failed authentication/);
+});
+
+test('migrateTree encrypts legacy plaintext files in place and leaves valid envelopes alone', async () => {
+  // Earlier tests left tampered and moved envelopes on purpose. Start clean so
+  // the fixture holds only the two valid cases this test describes.
+  fs.rmSync(ROOT, { recursive: true, force: true });
+  fs.mkdirSync(ROOT, { recursive: true });
+
+  const plainKey = 'org/legacy/doc/plain/ver.bin';
+  const encryptedKey = storage.documentKey('org-a', 'doc-old', 'ver-1');
+  const plainBody = Buffer.from('legacy plaintext contract bytes', 'utf8');
+  const encryptedBody = Buffer.from('already encrypted contract bytes', 'utf8');
+
+  fs.mkdirSync(path.dirname(path.resolve(ROOT, plainKey)), { recursive: true });
+  fs.writeFileSync(path.resolve(ROOT, plainKey), plainBody);
+  await storage.put(encryptedKey, encryptedBody);
+  const before = fs.readFileSync(path.resolve(ROOT, encryptedKey));
+
+  const result = await migrateTree(ROOT, crypto.parseKey('22'.repeat(32)));
+  assert.deepEqual(result, { encrypted: 1, already: 1 });
+  assert.equal(fs.readFileSync(path.resolve(ROOT, plainKey)).subarray(0, 8).toString('ascii'), 'NERIENC1');
+  assert.deepEqual(await storage.read(plainKey), plainBody);
+  assert.deepEqual(fs.readFileSync(path.resolve(ROOT, encryptedKey)), before);
+  assert.deepEqual(await storage.read(encryptedKey), encryptedBody);
+
+  const again = await migrateTree(ROOT, crypto.parseKey('22'.repeat(32)));
+  assert.equal(again.encrypted, 0);
+  assert.equal(again.already, 2);
 });
 
 test('storage refuses an absolute key outside the root', async () => {

@@ -2,6 +2,8 @@
 
 require('dotenv').config();
 
+const { parseKey } = require('./lib/crypto');
+
 function bool(value, fallback) {
   if (value === undefined || value === '') return fallback;
   return value === '1' || value.toLowerCase() === 'true';
@@ -31,6 +33,7 @@ const env = {
   storage: {
     driver: (process.env.STORAGE_DRIVER || 'local').toLowerCase(),
     root: process.env.STORAGE_ROOT || 'storage',
+    encryptionKey: null,
   },
 
   uploads: {
@@ -73,5 +76,25 @@ if (env.nodeEnv === 'production' && !env.phonePepper) {
 }
 
 if (!env.phonePepper) env.phonePepper = 'dev-only-pepper-not-for-production';
+
+// Contract bytes are encrypted before they reach disk. Production refuses to
+// boot without a key, the same way it refuses to boot without a phone pepper.
+const storageKeyText = process.env.STORAGE_ENCRYPTION_KEY || '';
+if (env.nodeEnv === 'production' && !storageKeyText) {
+  throw new Error(
+    'Refusing to start: STORAGE_ENCRYPTION_KEY is required when NODE_ENV=production.'
+  );
+}
+if (storageKeyText) {
+  try {
+    env.storage.encryptionKey = parseKey(storageKeyText);
+  } catch (err) {
+    throw new Error(`Refusing to start: ${err.message}.`);
+  }
+} else {
+  // Deterministic dev-only key. Never reaches production because the check
+  // above refuses to boot without STORAGE_ENCRYPTION_KEY.
+  env.storage.encryptionKey = Buffer.alloc(32, 0x2a);
+}
 
 module.exports = { env };

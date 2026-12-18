@@ -15,7 +15,13 @@ const os = require('node:os');
 const path = require('node:path');
 
 const CONFIG_PATH = path.resolve(__dirname, '..', 'src', 'config.js');
-const CLEARED_KEYS = ['NODE_ENV', 'AUTH_MODE', 'FIREBASE_PROJECT_ID', 'PHONE_HASH_PEPPER'];
+const CLEARED_KEYS = [
+  'NODE_ENV',
+  'AUTH_MODE',
+  'FIREBASE_PROJECT_ID',
+  'PHONE_HASH_PEPPER',
+  'STORAGE_ENCRYPTION_KEY',
+];
 
 function runConfig(overrides) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'neri-config-test-'));
@@ -69,4 +75,37 @@ test('config still requires PHONE_HASH_PEPPER in production', () => {
   });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /PHONE_HASH_PEPPER is required/);
+});
+
+test('config requires STORAGE_ENCRYPTION_KEY in production', () => {
+  const result = runConfig({
+    NODE_ENV: 'production',
+    AUTH_MODE: 'firebase',
+    FIREBASE_PROJECT_ID: 'demo-neri',
+    PHONE_HASH_PEPPER: 'a-long-test-pepper',
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /STORAGE_ENCRYPTION_KEY is required/);
+});
+
+test('config accepts a valid STORAGE_ENCRYPTION_KEY in production', () => {
+  const result = runConfig({
+    NODE_ENV: 'production',
+    AUTH_MODE: 'firebase',
+    FIREBASE_PROJECT_ID: 'demo-neri',
+    PHONE_HASH_PEPPER: 'a-long-test-pepper',
+    STORAGE_ENCRYPTION_KEY: '11'.repeat(32),
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).nodeEnv, 'production');
+});
+
+test('config refuses a malformed STORAGE_ENCRYPTION_KEY even in development', () => {
+  const result = runConfig({
+    NODE_ENV: 'development',
+    AUTH_MODE: 'dev',
+    STORAGE_ENCRYPTION_KEY: 'too-short',
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /storage encryption key must be 32 bytes/);
 });

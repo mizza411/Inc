@@ -3,7 +3,7 @@
 **Pass date:** 18 December 2026
 **Scope:** how to stand up what is built, how the migrate and seed steps behave, and what a restore requires. Written against the actual files in `neri_nollywood_earnings/api` and `neri_nollywood_earnings/web`, not against a design.
 **Out of scope:** a hosted cloud provider, a real domain, TLS termination, the backup drill (7d-ii, parked because Docker Desktop's Linux engine returns HTTP 500), and slices 4 to 6 which are not built.
-**Nature of this document:** an operational runbook for a local or single-host deploy. It is not a production readiness certificate. Section 12 lists what still blocks a real host.
+**Nature of this document:** an operational runbook for a local or single-host deploy. It is not a production readiness certificate. Section 10 lists what still blocks a real host.
 
 ---
 
@@ -17,8 +17,9 @@ Only two environments exist today: local dev and the test schema. There is no de
 | `AUTH_MODE` | `dev` | `dev` | `firebase` |
 | `FIREBASE_PROJECT_ID` | empty | empty | required, real project |
 | `PHONE_HASH_PEPPER` | any local string | dev fallback | required, from a secret store |
+| `STORAGE_ENCRYPTION_KEY` | blank, fixed non-secret fallback | same fallback | required, from a secret store |
 | Database | `neri` on `127.0.0.1:3307` | `neri_test` on the same server | managed MySQL 8 with TLS |
-| Storage root | `api/storage` | `storage-test` | encrypted volume, or an S3 adapter |
+| Storage root | `api/storage`, files are AES-256-GCM envelopes | `storage-test`, envelopes | encrypted volume, or an S3 adapter |
 | `CORS_ORIGIN` | `*` (default) | `*` | the exact web origin |
 | `TRUST_PROXY` | `0` | `0` | `1` only behind a known proxy with a hop count |
 | Web | Vite dev server on 5173 with a proxy | not used | static build behind the same origin or a proxy |
@@ -31,6 +32,7 @@ The fail-closed rules in `api/src/config.js` are part of the environment contrac
 - `AUTH_MODE=dev` refuses to boot unless `NODE_ENV` is exactly `development` (`config.js:55-59`).
 - `AUTH_MODE=firebase` refuses to boot with no `FIREBASE_PROJECT_ID` (`config.js:61-65`).
 - `NODE_ENV=production` refuses to boot with no `PHONE_HASH_PEPPER` (`config.js:69-73`).
+- `NODE_ENV=production` refuses to boot with no `STORAGE_ENCRYPTION_KEY` or a malformed one (not 64 hex characters or base64 of 32 bytes).
 
 A deploy that skips one of these does not start. That is deliberate, and it is the one thing the runbook must not work around.
 
@@ -50,7 +52,7 @@ A deploy that skips one of these does not start. That is deliberate, and it is t
 
 ## 3. First deploy, step by step
 
-These steps are for the local stack. Section 12 says why they are not a production recipe.
+These steps are for the local stack. Section 10 says why they are not a production recipe.
 
 **Step 1. Get the code and install the API.**
 
@@ -86,13 +88,16 @@ DB_NAME=neri
 DB_POOL=10
 STORAGE_DRIVER=local
 STORAGE_ROOT=storage
+STORAGE_ENCRYPTION_KEY=
 UPLOAD_MAX_BYTES=26214400
 UPLOAD_MAX_PAGES=120
 DOWNLOAD_TOKEN_TTL=60
 TRUST_PROXY=0
 ```
 
-For a local demo, also set `PHONE_HASH_PEPPER` to a long random string. Without it the code falls back to `dev-only-pepper-not-for-production` (`config.js:75`), which is fine only for test data.
+For a local demo, also set `PHONE_HASH_PEPPER` to a long random string. Without it the code falls back to `dev-only-pepper-not-for-production` (`config.js:75`), which is fine only for test data. `STORAGE_ENCRYPTION_KEY` takes 64 hex characters or base64 of 32 bytes. Left blank it falls back to a fixed non-secret dev key, so real contracts must not be stored with the dev fallback. Generate one with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` and keep it in a secret store, never in git, and never only on the same disk as the data.
+
+The dev and test databases must not hold real cast phone numbers or real contracts. The dev phone pepper is public and the dev storage key is fixed in source.
 
 **Step 4. Migrate.**
 
@@ -101,6 +106,19 @@ npm run migrate
 ```
 
 First run prints `migrations applied: 001_init.sql`. Later runs print `migrations: nothing to apply`. Section 4 explains what this step does and where it can hurt.
+
+**Step 4b. Encrypt old data (only when upgrading an existing store).**
+
+New uploads are encrypted on write by the storage adapter. For files written before encryption landed, and for existing MySQL tables created before the keyring was enabled, run:
+
+```
+npm run encrypt-storage
+npm run encrypt-db
+```
+
+`encrypt-storage` encrypts legacy `.bin` files in place through a temporary file and an atomic rename. It verifies files that are already envelopes with the current key and leaves them alone. Use the same `STORAGE_ENCRYPTION_KEY` the API runs with. `encrypt-db` checks that `keyring_file` is `ACTIVE` on the MySQL server and refuses with exit 1 otherwise. It alters each table lacking `ENCRYPTION='Y'`, then verifies every table through `SHOW CREATE TABLE`. Both are idempotent.
+
+The compose MySQL loads `keyring_file` and sets `--default_table_encryption=ON`, so new tables are encrypted. The compose file does not pass `STORAGE_ENCRYPTION_KEY` to the API container, so that local stack runs on the fixed dev key. Do not put real contracts there.
 
 **Step 5. Seed, demo only.**
 
@@ -199,7 +217,7 @@ Run these in order. Each one catches a different failure.
 |---|---|---|
 | API alive | `Invoke-RestMethod http://127.0.0.1:4000/healthz` | `status: ok` |
 | Auth closed | `Invoke-WebRequest http://127.0.0.1:4000/v1/me` | 401 |
-| Tests green | `cd api; npm test` | 64 pass, 0 fail |
+| Tests green | `cd api; npm test` | 79 pass, 0 fail |
 | Sign in | open 5173, enter `demo-owner-a` | project list opens |
 | Create project | use the form | 201, project appears |
 | Add performer | add a cast row | 201, row appears |
@@ -238,8 +256,14 @@ mysql -h 127.0.0.1 -P 3307 -u neri -p neri < neri_20261218.sql
 Expand-Archive -Path neri_storage_20261218.zip -DestinationPath api -Force
 cd api
 npm run migrate
+npm run encrypt-storage
+npm run encrypt-db
 npm start
 ```
+
+`npm run encrypt-db` needs a MySQL server with `keyring_file` active, because restored tables on a plain server are not encrypted. `npm run encrypt-storage` verifies that every archived file is an envelope with the current `STORAGE_ENCRYPTION_KEY` and encrypts any legacy plaintext file.
+
+**Backup encryption and keys.** `mysqldump` writes plain SQL, so the dump must be encrypted before it leaves the machine or sits in storage. The storage archive holds `NERIENC1` envelopes, which are useless without `STORAGE_ENCRYPTION_KEY`. Keep the storage key and the MySQL keyring file in a separate secret store, not in the same folder as the backups. Losing either key makes the data unrecoverable. The encrypted backup wrapper and the restore drill (7d-ii) are not built.
 
 The dump includes `schema_migration`, so `npm run migrate` only applies files newer than the dump. That is the catch-up step, and it is safe to run.
 
@@ -280,7 +304,7 @@ These are the reasons this runbook is not a production recipe. Each one is alrea
 | Item | State | Consequence |
 |---|---|---|
 | Real Firebase sign-in in the web shell | Not built. `web/src/pages/SignIn.jsx` is a dev placeholder | A real user cannot sign in |
-| Encryption at rest | D-01 in `phase7_data_protection_review.md` | Contract bytes and the database are plain |
+| Encryption at rest | D-01 fixed 18 Dec 2026 for app storage and MySQL tablespaces | No external key manager, the keyring file sits on the dev data volume, and the plain mysqldump is not encrypted by a job |
 | Retention and deletion | D-02 and D-03 | A published retention notice would be false |
 | TLS | Not in the repo | Traffic is plain without a proxy |
 | Process manager and restart policy | Not in the repo. Compose has no `restart:` | The API stays down after a crash |
