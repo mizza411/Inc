@@ -21,6 +21,7 @@ const CLEARED_KEYS = [
   'FIREBASE_PROJECT_ID',
   'PHONE_HASH_PEPPER',
   'STORAGE_ENCRYPTION_KEY',
+  'TRUST_PROXY',
 ];
 
 function runConfig(overrides) {
@@ -31,7 +32,7 @@ function runConfig(overrides) {
     Object.assign(env, overrides || {});
 
     const script = `const { env } = require(${JSON.stringify(CONFIG_PATH)});
-process.stdout.write(JSON.stringify({ authMode: env.authMode, nodeEnv: env.nodeEnv }));`;
+process.stdout.write(JSON.stringify({ authMode: env.authMode, nodeEnv: env.nodeEnv, trustProxy: env.trustProxy }));`;
 
     return spawnSync(process.execPath, ['-e', script], { cwd: dir, env, encoding: 'utf8' });
   } finally {
@@ -108,4 +109,26 @@ test('config refuses a malformed STORAGE_ENCRYPTION_KEY even in development', ()
   });
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /storage encryption key must be 32 bytes/);
+});
+
+test('config defaults TRUST_PROXY to 0 hops', () => {
+  const result = runConfig({ FIREBASE_PROJECT_ID: 'demo-neri' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).trustProxy, 0);
+});
+
+test('config accepts an integer TRUST_PROXY hop count', () => {
+  for (const [raw, expected] of [['0', 0], ['1', 1], ['2', 2]]) {
+    const result = runConfig({ FIREBASE_PROJECT_ID: 'demo-neri', TRUST_PROXY: raw });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout).trustProxy, expected);
+  }
+});
+
+test('config refuses boolean, negative, fractional, or oversized TRUST_PROXY', () => {
+  for (const raw of ['true', 'false', '-1', '1.5', 'one', '11']) {
+    const result = runConfig({ FIREBASE_PROJECT_ID: 'demo-neri', TRUST_PROXY: raw });
+    assert.notEqual(result.status, 0, `expected refusal for TRUST_PROXY=${raw}`);
+    assert.match(result.stderr, /TRUST_PROXY must be an integer hop count from 0 to 10/);
+  }
 });

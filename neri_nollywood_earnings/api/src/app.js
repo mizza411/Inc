@@ -11,10 +11,19 @@ const projects = require('./modules/projects/projects.routes');
 const performers = require('./modules/performers/performers.routes');
 const documents = require('./modules/documents/documents.routes');
 
+/**
+ * Express trust proxy takes a hop count, never true. A boolean true reads
+ * req.ip from the leftmost X-Forwarded-For value, which the caller controls
+ * (Phase 7b finding F-05). Zero leaves proxy trust disabled.
+ */
+function applyTrustProxy(app, hops) {
+  if (hops > 0) app.set('trust proxy', hops);
+}
+
 function createApp() {
   const app = express();
   app.disable('x-powered-by');
-  if (env.trustProxy) app.set('trust proxy', true);
+  applyTrustProxy(app, env.trustProxy);
 
   app.use(requestContext());
   app.use(express.json({ limit: '1mb' }));
@@ -86,4 +95,4 @@ function createApp() {
   return app;
 }
 
-module.exports = { createApp };
+module.exports = { createApp, applyTrustProxy };

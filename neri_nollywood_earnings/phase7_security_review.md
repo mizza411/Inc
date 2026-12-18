@@ -10,7 +10,7 @@
 
 ## 1. Findings summary
 
-16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02 was fixed in a follow-up on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 13 remain open (5 Medium, 5 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
+16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02 and F-05 were fixed in follow-ups on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 12 remain open (4 Medium, 5 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
 
 | ID | Severity | Title | Area |
 |---|---|---|---|
@@ -18,7 +18,7 @@
 | F-02 | Medium | Unknown-kid JWKS fetch has no cooldown and no timeout (fixed 18 Dec 2026) | Auth |
 | F-03 | Medium | Uploads are buffered whole in memory and parsed before the cap helps | Upload |
 | F-04 | Medium | Rate limiter is in-memory, per process, and never evicts | Rate limiting |
-| F-05 | Medium | `trust proxy` true trusts every hop when enabled | Config and rate limiting |
+| F-05 | Medium | `trust proxy` true trusts every hop when enabled (fixed 18 Dec 2026) | Config and rate limiting |
 | F-06 | Medium | CORS origin defaults to `*` and allows `X-Dev-User` | Config |
 | F-07 | Medium | Any verified identity can create an active `app_user` row on bootstrap | Auth and tenancy |
 | F-08 | Low | Unhandled-error logging writes the whole error object | Logging |
@@ -58,11 +58,12 @@
 - **Risk:** with more than one API process the limit is per process. With `TRUST_PROXY=1` and F-05, spoofed IPs create unbounded distinct keys, which is also a slow memory leak. Keys are only `method + path + user-or-ip`, so normal traffic stays small.
 - **Recommendation:** sweep expired buckets on a timer or cap the Map size. Move to a shared store (MySQL or Redis) when the API gets a second replica. Track as a build item, not a demo blocker.
 
-### F-05 (Medium) - `trust proxy` true trusts every hop when enabled
+### F-05 (Medium) - `trust proxy` true trusts every hop when enabled (fixed 18 Dec 2026)
 
 - **Evidence:** `api/src/app.js:17` runs `app.set('trust proxy', true)` whenever `TRUST_PROXY=1`. With `true`, Express takes `req.ip` from the left-most `X-Forwarded-For` value, which the client controls.
 - **Risk:** `req.ip` feeds the rate-limit key for unauthenticated callers and the audit `ip_hash`. A spoofed header defeats anonymous rate limiting and poisons the audit trail.
 - **Recommendation:** set a hop count (usually `1`) or the proxy's subnet, never `true`. Keep `TRUST_PROXY=0` until a real proxy exists.
+- **Fixed (18 Dec 2026):** `api/src/config.js` parses `TRUST_PROXY` as an integer hop count from 0 to 10, defaults to 0, and refuses to boot on `true`, `false`, negative, fractional, or oversized values. `api/src/app.js` sets Express `trust proxy` to that hop count only when it is positive, never to `true`. Covered by `api/tests/config.test.js` (3 new tests) and `api/tests/trust-proxy.test.js` (3 tests: app setting is false at 0 and the hop count otherwise, 0 hops ignores a spoofed `X-Forwarded-For`, and 1 hop uses the proxy-appended address). `npm test` passes 92 of 92. `.env.example` documents the hop count.
 
 ### F-06 (Medium) - CORS origin defaults to `*` and allows `X-Dev-User`
 
@@ -255,6 +256,6 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 | 7a-ii (done 17 Dec 2026) | F-11 closed (both tenancy probes added) plus the auth and upload negative cases listed in the satellite |
 | 7c-i | Data protection draft, separate document |
 | 7d-i | F-09 proxy log note, F-12 headers at the proxy, F-13 one-hour token window, F-07 Firebase sign-up setting |
-| A small fix slice (F-01 done 17 Dec 2026, F-02 done 18 Dec 2026) | F-05 (hop count), F-06 (default CORS origin) |
+| A small fix slice (F-01 done 17 Dec 2026, F-02 and F-05 done 18 Dec 2026) | F-06 (default CORS origin) |
 
-F-01 was the one to fix before any non-local deployment, and it is fixed. F-02 is fixed too. F-05 and F-06 are small and sit in the same files.
+F-01 was the one to fix before any non-local deployment, and it is fixed. F-02 and F-05 are fixed too. F-06 is small and sits in the same files.

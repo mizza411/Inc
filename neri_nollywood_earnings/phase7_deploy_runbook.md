@@ -21,7 +21,7 @@ Only two environments exist today: local dev and the test schema. There is no de
 | Database | `neri` on `127.0.0.1:3307` | `neri_test` on the same server | managed MySQL 8 with TLS |
 | Storage root | `api/storage`, files are AES-256-GCM envelopes | `storage-test`, envelopes | encrypted volume, or an S3 adapter |
 | `CORS_ORIGIN` | `*` (default) | `*` | the exact web origin |
-| `TRUST_PROXY` | `0` | `0` | `1` only behind a known proxy with a hop count |
+| `TRUST_PROXY` | `0` | `0` | integer hop count 0 to 10, `1` only behind one known proxy |
 | Web | Vite dev server on 5173 with a proxy | not used | static build behind the same origin or a proxy |
 | TLS | none | none | required at the proxy |
 | Backup | none | none | daily dump plus storage, restore tested |
@@ -217,7 +217,7 @@ Run these in order. Each one catches a different failure.
 |---|---|---|
 | API alive | `Invoke-RestMethod http://127.0.0.1:4000/healthz` | `status: ok` |
 | Auth closed | `Invoke-WebRequest http://127.0.0.1:4000/v1/me` | 401 |
-| Tests green | `cd api; npm test` | 86 pass, 0 fail |
+| Tests green | `cd api; npm test` | 92 pass, 0 fail |
 | Sign in | open 5173, enter `demo-owner-a` | project list opens |
 | Create project | use the form | 201, project appears |
 | Add performer | add a cast row | 201, row appears |
@@ -310,7 +310,7 @@ These are the reasons this runbook is not a production recipe. Each one is alrea
 | Process manager and restart policy | Not in the repo. Compose has no `restart:` | The API stays down after a crash |
 | Log rotation | None. Console only | Disk fills, and there is no retained log |
 | CORS | F-06, default `*` | Any origin can call the API from a browser |
-| `trust proxy` | F-05, default false | Wrong client IP if set blindly, missing proxy IP if not set behind one |
+| `trust proxy` | F-05 fixed 18 Dec 2026: integer hop count 0 to 10 only, never `true` | Still set the true hop count behind a proxy or client IP is wrong |
 | Rate limiter | F-04, in memory and per process | One API process only, or move to a shared store |
 | Backups | No job. 7d-ii is parked | No restore has been drilled |
 | NDPA registration and DPCO | 7c-ii is parked | Not ready for a paying customer |

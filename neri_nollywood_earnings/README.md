@@ -78,7 +78,7 @@ $env:DB_PASSWORD = "change-me"
 npm test
 ```
 
-86 tests. The tenancy contract test walks every shipped endpoint as organisation
+92 tests. The tenancy contract test walks every shipped endpoint as organisation
 A against organisation B ids and asserts `404`, never `403`, never `200`.
 
 ## Honest status
@@ -99,9 +99,10 @@ A against organisation B ids and asserts `404`, never `403`, never `200`.
   sits on the data volume. Dev and test keys are fixed in source, so keep real
   data out of dev and test.
 - The security review (17 December 2026) is at `phase7_security_review.md`.
-  F-01 and F-02 were fixed on 17 and 18 December 2026, and F-11 was closed by
-  the integration tests. 13 findings remain open (5 Medium, 5 Low, 3
-  Informational).
+  F-01, F-02, and F-05 were fixed on 17 and 18 December 2026, and F-11 was
+  closed by the integration tests. 12 findings remain open (4 Medium, 5 Low,
+  3 Informational). `TRUST_PROXY` is an integer hop count from 0 to 10, default
+  `0`, and refuses boolean or malformed values.
 - The deploy runbook (18 December 2026) is at `phase7_deploy_runbook.md`. It
   covers the local stack only. Production is blocked on the gaps it lists, and
   the backup and restore drill (7d-ii) is parked because Docker Desktop's Linux

@@ -4,9 +4,28 @@ require('dotenv').config();
 
 const { parseKey } = require('./lib/crypto');
 
-function bool(value, fallback) {
-  if (value === undefined || value === '') return fallback;
-  return value === '1' || value.toLowerCase() === 'true';
+const MAX_TRUST_PROXY_HOPS = 10;
+
+/**
+ * TRUST_PROXY is a hop count, never a boolean. Express with `trust proxy` true
+ * takes req.ip from the leftmost X-Forwarded-For value, which the caller can
+ * set. 0 disables proxy trust. Phase 7b finding F-05.
+ */
+function parseTrustProxy(value) {
+  if (value === undefined || value === '') return 0;
+  const text = String(value).trim();
+  if (!/^\d+$/.test(text)) {
+    throw new Error(
+      `Refusing to start: TRUST_PROXY must be an integer hop count from 0 to ${MAX_TRUST_PROXY_HOPS}.`
+    );
+  }
+  const hops = Number(text);
+  if (!Number.isSafeInteger(hops) || hops > MAX_TRUST_PROXY_HOPS) {
+    throw new Error(
+      `Refusing to start: TRUST_PROXY must be an integer hop count from 0 to ${MAX_TRUST_PROXY_HOPS}.`
+    );
+  }
+  return hops;
 }
 
 const env = {
@@ -48,7 +67,7 @@ const env = {
 
   corsOrigin: process.env.CORS_ORIGIN || '*',
 
-  trustProxy: bool(process.env.TRUST_PROXY, false),
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
 };
 
 // A development auth bypass must never reach production, and it must not be
@@ -97,4 +116,4 @@ if (storageKeyText) {
   env.storage.encryptionKey = Buffer.alloc(32, 0x2a);
 }
 
-module.exports = { env };
+module.exports = { env, MAX_TRUST_PROXY_HOPS };
