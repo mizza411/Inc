@@ -117,7 +117,7 @@ The dev and test databases must not hold real cast phone numbers or real contrac
 npm run migrate
 ```
 
-First run prints `migrations applied: 001_init.sql, 002_user_invite.sql`. On a database that already has `001_init.sql`, the upgrade prints `migrations applied: 002_user_invite.sql`. Later runs print `migrations: nothing to apply`. Section 4 explains what this step does and where it can hurt.
+First run prints `migrations applied: 001_init.sql, 002_user_invite.sql, 003_subject_request_log.sql`. On a database that already has `001_init.sql`, the upgrade prints `migrations applied: 002_user_invite.sql, 003_subject_request_log.sql`. Later runs print `migrations: nothing to apply`. Section 4 explains what this step does and where it can hurt.
 
 **Step 4b. Encrypt old data (only when upgrading an existing store).**
 
@@ -202,7 +202,7 @@ Rules that follow from that design:
 5. **Avoid semicolons inside strings and avoid triggers or procedures in a migration** unless the splitter is upgraded. The splitter does not understand quoting or `DELIMITER`.
 6. **Do not reorder statements in `001_init.sql`.** It creates the circular `document.current_version_id` reference with an `ALTER` after both tables exist. Reordering breaks it.
 
-`001_init.sql` creates 12 tables: `app_user`, `organisation`, `org_member`, `performer`, `project`, `project_performer`, `document`, `document_version`, `document_access_log`, `audit_event`, `download_token`, and `schema_migration` is added by the migrator itself. `002_user_invite.sql` adds `user_invite`, the invite allowlist for bootstrap (F-07), making 13 domain tables plus `schema_migration`.
+`001_init.sql` creates 12 tables: `app_user`, `organisation`, `org_member`, `performer`, `project`, `project_performer`, `document`, `document_version`, `document_access_log`, `audit_event`, `download_token`, and `schema_migration` is added by the migrator itself. `002_user_invite.sql` adds `user_invite`, the invite allowlist for bootstrap (F-07), and `003_subject_request_log.sql` adds `subject_request_log` for recording data subject requests (D-10), making 14 domain tables plus `schema_migration`.
 
 ---
 
@@ -243,7 +243,7 @@ Run these in order. Each one catches a different failure.
 |---|---|---|
 | API alive | `Invoke-RestMethod http://127.0.0.1:4000/healthz` | `status: ok` |
 | Auth closed | `Invoke-WebRequest http://127.0.0.1:4000/v1/me` | 401 |
-| Tests green | `cd api; npm test` | 121 pass, 0 fail |
+| Tests green | `cd api; npm test` | 125 pass, 0 fail |
 | Sign in | open 5173, enter `demo-owner-a` | project list opens |
 | Create project | use the form | 201, project appears |
 | Add performer | add a cast row | 201, row appears |

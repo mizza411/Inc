@@ -57,7 +57,7 @@ after(async () => {
   await h.stop();
 });
 
-test('all sixteen shipped routes refuse a request with no credential', async () => {
+test('all seventeen shipped routes refuse a request with no credential', async () => {
   const routes = [
     ['POST', '/v1/session/bootstrap'],
     ['GET', '/v1/me'],
@@ -74,6 +74,7 @@ test('all sixteen shipped routes refuse a request with no credential', async () 
     ['GET', `/v1/orgs/${f.orgA}/documents`],
     ['GET', `/v1/orgs/${f.orgA}/documents/${docA}`],
     ['POST', `/v1/orgs/${f.orgA}/documents/${docA}/download-token`],
+    ['DELETE', `/v1/orgs/${f.orgA}/documents/${docA}`],
     ['GET', `/v1/downloads/${'0'.repeat(64)}`],
   ];
 
@@ -202,7 +203,7 @@ const server = app.listen(0, '127.0.0.1', async () => {
   assert.equal(result.key, 'auth_keys_unavailable');
 });
 
-test('a verified identity with no organisation membership gets 404 on all twelve org-scoped routes', async () => {
+test('a verified identity with no organisation membership gets 404 on all thirteen org-scoped routes', async () => {
   const stranger = 'stranger-no-membership-7aii';
   await h.invite('stranger-no-membership-7aii@example.test');
   const boot = await h.api('POST', '/v1/session/bootstrap', {
@@ -225,6 +226,7 @@ test('a verified identity with no organisation membership gets 404 on all twelve
     ['GET', `/v1/orgs/${f.orgA}/documents`],
     ['GET', `/v1/orgs/${f.orgA}/documents/${docA}`],
     ['POST', `/v1/orgs/${f.orgA}/documents/${docA}/download-token`],
+    ['DELETE', `/v1/orgs/${f.orgA}/documents/${docA}`],
   ];
 
   const failures = [];

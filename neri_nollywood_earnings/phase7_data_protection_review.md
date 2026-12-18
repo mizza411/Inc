@@ -4,7 +4,7 @@
 **Scope:** the shipped surface of Phase 6 slices 1 to 3. The MySQL schema in `api/migrations/001_init.sql`, every route and repository in `api/src`, the local storage adapter, the audit writer, the config, and the web API client. Read against Phase 3 section 5.1 (NDPA aligned) and Phase 4 section 3.11 (sensitive fields and retention).
 **Out of scope:** extraction, obligations and reporting (slices 4 to 6 not built), the performer portal (not built), deployment and backups (7d), a DPIA, and any legal opinion.
 **Method:** read all files in `api/src`, the migration, `.env.example`, the web `api.js`, and the Phase 3 and Phase 4 data protection sections. Ran `npm test` once to confirm the code under review is the tested code (64 pass, 0 fail). No product code was changed in this pass.
-**Fix note (18 December 2026):** D-01 was fixed in a follow-up slice after this review. See the D-01 heading and section 12. The other 10 findings remain open.
+**Fix note (18 December 2026):** D-01 was fixed in a follow-up slice after this review, and D-03 (document soft-delete), D-08, D-09, and D-10 were addressed in a second follow-up on 18 December 2026. See the D-01 heading, the individual findings, and section 12. The other findings remain open and are blocked on or deferred to 7c-ii.
 **Nature of this document:** a written review by the agent. It is not legal advice, not a DPIA, and not a DPCO opinion. Every retention length below is a proposal, not a legal requirement.
 
 ---
@@ -141,7 +141,7 @@ For the local demo the proposal is to keep the data and say plainly that retenti
 
 ## 8. Findings
 
-**1 High, 5 Medium, 4 Low, 1 Informational when the review was written.** None was fixed in the review pass itself, because 7c-i is review and write-up only. D-01 was fixed in a follow-up on 18 December 2026, so 10 remain open: 5 Medium, 4 Low, 1 Informational.
+**1 High, 5 Medium, 4 Low, 1 Informational when the review was written.** None was fixed in the review pass itself, because 7c-i is review and write-up only. D-01 was fixed in a follow-up on 18 December 2026, and a second follow-up on 18 December 2026 fixed D-09 and D-10, documented D-08, and added the document soft-delete for D-03. 7 findings remain open (D-02, the user and organisation soft-delete part of D-03, D-04, D-05, D-06, D-07, and D-11), all blocked on or deferred to 7c-ii.
 
 ### D-01 (High) - Contract bytes and the database are stored unencrypted at rest (fixed 18 Dec 2026)
 
@@ -161,6 +161,7 @@ For the local demo the proposal is to keep the data and say plainly that retenti
 - **Evidence:** no `DELETE` route in any module. `document.deleted_at` exists but nothing sets it.
 - **Risk:** a data subject cannot exercise deletion, and the platform cannot honour an organisation closure.
 - **Recommendation:** add a soft-delete route with an audit event, then a hard-delete job after the confirmed retention period. Keep the lawful-exception sentence from N-DP-06 at the point of refusal.
+- **Partial fix (18 Dec 2026):** `api/src/modules/documents/documents.repo.js` adds `softDelete`, and `api/src/modules/documents/documents.routes.js` adds `DELETE /v1/orgs/:orgId/documents/:docId` guarded by `owner` or `admin`. It sets `deleted_at`, writes a `document.delete` audit event, and writes a `delete` access log row with `ip_hash` and `ua_hash`. A deleted document leaves every read path because `getScoped`, `listByOrg`, and `countByOrg` already filter `deleted_at IS NULL`. A performer already has soft delete through the existing `archived` status. Still open: a soft-delete route for a user (`app_user.status = 'deleted'`) and for an organisation (`organisation.status = 'closed'`), which need a membership and closure design. Covered by `api/tests/dataProtection.test.js` (owner delete, member 403, cross-org 404) and the tenancy and no-credential route lists.
 
 ### D-04 (Medium) - No privacy notice in the web shell
 
@@ -191,18 +192,21 @@ For the local demo the proposal is to keep the data and say plainly that retenti
 - **Evidence:** `api/src/config.js:75` sets `dev-only-pepper-not-for-production` when no pepper is set. Production refuses to boot without a pepper (`config.js:69-73`).
 - **Risk:** a phone hash made in dev is reversible by brute force. That is acceptable only if dev holds no real cast data.
 - **Recommendation:** keep the production guard, and state in the README that dev and test databases must not hold real cast phone numbers.
+- **Closed (18 Dec 2026):** the README now states plainly that dev and test databases must not hold real cast phone numbers, because the dev fallback pepper and key are fixed in source.
 
 ### D-09 (Low) - `ua_hash` is never populated
 
 - **Evidence:** `documents.repo.js:132-149` accepts `uaHash`, and no caller passes it. Every `document_access_log` row has `ua_hash = NULL`.
 - **Risk:** the access log cannot distinguish devices, so the security evidence is weaker than the schema suggests.
 - **Recommendation:** pass a hashed user agent from the route, or remove the column. Do not leave a column that implies evidence it does not hold.
+- **Fixed (18 Dec 2026):** `documents.routes.js` adds `hashUa(req)` (a sha256 of the `User-Agent` header) and passes it to `logAccess` on upload (`grant`), download, and delete. The raw user agent is never stored. Covered by `api/tests/dataProtection.test.js`.
 
 ### D-10 (Low) - No subject request log and no breach log
 
 - **Evidence:** no table or file records an access, correction or deletion request, and no breach record exists.
 - **Risk:** the platform cannot show that it answered a request, or that it handled a breach inside the 72-hour clock.
 - **Recommendation:** one small request log table and one breach log file, with a named owner. The owner is a person, not a role name in a document.
+- **Fixed (18 Dec 2026):** `api/migrations/003_subject_request_log.sql` adds the `subject_request_log` table, `api/src/modules/subjectRequests/subjectRequests.repo.js` adds `logRequest` and `listRequests`, and `api/scripts/request-log.js` (`npm run request-log -- add ... | list`) records a request received by an operator. `neri_nollywood_earnings/ops/breach_log.md` is the committed template with the record format, and `ops/.gitignore` keeps the real local breach log out of git. The breach log owner name is a placeholder the owner must fill with a person's name, not a role. Covered by `api/tests/dataProtection.test.js`.
 
 ### D-11 (Informational) - No DPIA, no NDPA registration and no annual return
 

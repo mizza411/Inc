@@ -69,6 +69,7 @@ test('organisation A gets 404, never 403, for every organisation B path', async 
     }) }],
     ['GET', `/v1/orgs/${f.orgB}/documents/${docB}`],
     ['POST', `/v1/orgs/${f.orgB}/documents/${docB}/download-token`],
+    ['DELETE', `/v1/orgs/${f.orgB}/documents/${docB}`],
     ['GET', `/v1/orgs/${f.orgB}/projects/${f.projectB}/performers`],
     ['POST', `/v1/orgs/${f.orgB}/performers`, { json: { display_name: 'Intruder' } }],
     ['PATCH', `/v1/orgs/${f.orgB}/performers/${performerB}`, { json: { display_name: 'Hijacked' } }],

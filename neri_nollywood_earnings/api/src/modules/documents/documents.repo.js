@@ -88,6 +88,20 @@ async function getScoped(orgId, documentId) {
   return rows[0] || null;
 }
 
+/**
+ * Soft delete. Sets deleted_at so the row leaves every list and read path
+ * (they all filter `deleted_at IS NULL`) while the bytes and audit trail stay.
+ * The hard delete job that actually removes bytes waits on the confirmed
+ * retention length. Phase 7c finding D-03.
+ */
+async function softDelete(conn, orgId, documentId) {
+  const [result] = await conn.execute(
+    'UPDATE document SET deleted_at = ? WHERE id = ? AND org_id = ? AND deleted_at IS NULL',
+    [new Date(), documentId, orgId]
+  );
+  return result.affectedRows === 1;
+}
+
 async function listByOrg(orgId, paging, filters) {
   const where = ['d.org_id = ?', 'd.deleted_at IS NULL'];
   const params = [orgId];
@@ -202,6 +216,7 @@ module.exports = {
   getScoped,
   listByOrg,
   countByOrg,
+  softDelete,
   logAccess,
   createDownloadToken,
   consumeDownloadToken,

@@ -55,6 +55,16 @@ function readDocType(value) {
 }
 
 /**
+ * A hashed user agent distinguishes devices in the access log without storing
+ * the raw string. Phase 7c finding D-09.
+ */
+function hashUa(req) {
+  const ua = req.headers && req.headers['user-agent'];
+  if (!ua) return null;
+  return sha256Hex(Buffer.from(String(ua)));
+}
+
+/**
  * Shared body of the first upload and of a later version. Bytes land in storage
  * before the transaction opens, so a committed row always has real bytes behind
  * it. A failed transaction removes what was written. The temp file was streamed
@@ -167,6 +177,7 @@ router.post(
         actorId: req.user.id,
         action: 'grant',
         ipHash: hashIp(req.ip),
+        uaHash: hashUa(req),
       });
     } finally {
       await file.cleanup();
@@ -255,6 +266,47 @@ router.get(
 );
 
 /**
+ * Soft delete. Owner or admin only. Sets deleted_at so the document leaves
+ * every list and read path, and records an audit event plus a delete access
+ * row. The bytes and audit trail stay until the confirmed retention period, at
+ * which point a hard delete job removes them. Phase 7c finding D-03.
+ */
+router.delete(
+  '/orgs/:orgId/documents/:docId',
+  requireUser(),
+  requireMembership(),
+  requireRole('owner', 'admin'),
+  asyncHandler(async (req, res) => {
+    const existing = await documents.getScoped(req.org.id, req.params.docId);
+    if (!existing) throw notFound('document_not_found');
+
+    await withTransaction((conn) => documents.softDelete(conn, req.org.id, existing.id));
+
+    await appendAudit(null, {
+      orgId: req.org.id,
+      actorType: 'user',
+      actorId: req.user.id,
+      entityType: 'document',
+      entityId: existing.id,
+      action: 'document.delete',
+      ipHash: hashIp(req.ip),
+    });
+    await documents.logAccess({
+      orgId: req.org.id,
+      documentId: existing.id,
+      versionId: existing.version_id,
+      actorType: 'user',
+      actorId: req.user.id,
+      action: 'delete',
+      ipHash: hashIp(req.ip),
+      uaHash: hashUa(req),
+    });
+
+    sendData(res, { id: existing.id, deleted: true });
+  })
+);
+
+/**
  * Issue a single-use, short-lived download token bound to this user, document
  * and organisation. No permanent URL exists anywhere in the product.
  * Phase 3, R-CON-02 and Phase 4, threat T-02.
@@ -322,6 +374,7 @@ router.get(
       actorId: req.user.id,
       action: 'download',
       ipHash: hashIp(req.ip),
+      uaHash: hashUa(req),
     });
 
     res.setHeader('Content-Type', found.mime);

@@ -87,7 +87,7 @@ $env:DB_PASSWORD = "change-me"
 npm test
 ```
 
-121 tests. The tenancy contract test walks every shipped endpoint as organisation
+125 tests. The tenancy contract test walks every shipped endpoint as organisation
 A against organisation B ids and asserts `404`, never `403`, never `200`.
 
 ## Dependency check
@@ -115,12 +115,16 @@ dependencies: `busboy`, `dotenv`, `express`, `mysql2`, `pdf-lib`.
 - The data protection review (18 December 2026) is at
   `phase7_data_protection_review.md`. It records 11 findings. D-01 (encryption
   at rest) was fixed on 18 December 2026 for contract bytes (AES-256-GCM
-  envelopes) and MySQL tablespaces (`keyring_file`). Still open: D-02 (retention
-  is a proposal that no job enforces), D-03 (no deletion route), and the other
-  findings listed in that review. N-SEC-01 as a whole is not met yet because
-  TLS in transit and encrypted backups are not built, and the dev keyring file
-  sits on the data volume. Dev and test keys are fixed in source, so keep real
-  data out of dev and test.
+  envelopes) and MySQL tablespaces (`keyring_file`). D-03 gained a document
+  soft-delete route, D-09 now stores a hashed user agent, D-10 gained the
+  `subject_request_log` table plus an operator CLI and a breach log template,
+  and D-08 is documented. The remaining findings (D-02, the user and
+  organisation soft-delete part of D-03, D-04, D-05, D-06, D-07, and D-11) are
+  all blocked on or deferred to 7c-ii. N-SEC-01 as a whole is not met yet
+  because TLS in transit and encrypted backups are not built, and the dev
+  keyring file sits on the data volume. Dev and test keys and the dev pepper are
+  fixed in source, so keep real contract bytes and real cast phone numbers out
+  of dev and test.
 - The security review (17 December 2026) is at `phase7_security_review.md`.
   F-01, F-02, F-03, F-04, F-05, F-06, F-07, F-08, and F-10 were fixed on 17 and
   18 December 2026, F-09, F-13, F-14, and F-15 were closed by documentation, and

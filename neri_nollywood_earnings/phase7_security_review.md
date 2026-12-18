@@ -141,7 +141,7 @@
 - **Evidence:** `documents.routes.js` calls `logAccess` on upload (`grant`, line 149) and on download (line 293). `GET /v1/orgs/:orgId/documents/:docId` does not write a `view` row, although the enum allows it. `ua_hash` is never passed, so it is always null.
 - **Risk:** none today. The audit viewer (later slice 6i) will show gaps if it expects view events.
 - **Recommendation:** decide when the audit viewer is built whether a metadata read counts as a view.
-- **Deferred (18 Dec 2026):** to slice 6i, the audit viewer. The decision on whether a metadata read counts as a view belongs there, not now. No code change.
+- **Deferred (18 Dec 2026):** to slice 6i, the audit viewer. The decision on whether a metadata read counts as a view belongs there, not now. The `ua_hash` part was fixed the same day under data protection finding D-09: `logAccess` now stores a hashed user agent on upload, download, and delete, so only the view-logging decision remains open.
 
 ---
 
@@ -166,13 +166,14 @@ Guard shorthand: `I` = `requireIdentity`, `U` = `requireUser`, `M` = `requireMem
 | 13 | `GET /v1/orgs/:orgId/documents` | U, M | any member | 404 | 401 | Filters validated against `DOC_TYPES` |
 | 14 | `GET /v1/orgs/:orgId/documents/:docId` | U, M | any member | 404 | 401 | Metadata only, no bytes |
 | 15 | `POST /v1/orgs/:orgId/documents/:docId/download-token` | U, M, L(30) | any member | 404 | 401 | Issues a single-use token |
-| 16 | `GET /v1/downloads/:token` | U, L(30) | the user the token was issued to | n/a | 401 | 404 for wrong user, used, expired, or malformed |
+| 16 | `DELETE /v1/orgs/:orgId/documents/:docId` | U, M, R(owner,admin) | owner, admin | 404 | 401 | Soft delete, audits and logs a delete row (D-03, added 18 Dec 2026) |
+| 17 | `GET /v1/downloads/:token` | U, L(30) | the user the token was issued to | n/a | 401 | 404 for wrong user, used, expired, or malformed |
 
 Plus `GET /healthz`, unauthenticated by design, returns status, service name and request id only.
 
 **Why 403 on rows 6 and 10 is correct and not a leak:** the caller is already a confirmed member of that organisation, so telling them their role is too low reveals nothing they cannot already read from `GET /v1/me/organisations`. A non-member never reaches `requireRole`, because `requireMembership` answers 404 first.
 
-**Verified by test, not only by reading:** the contract test authenticates as organisation A and probes all 12 org-scoped paths with organisation B's identifiers, expecting 404 and the `not_found` code. It also covers a foreign project id inside the caller's own org, a list filter pointing at another org, a token issued to another user, an orphan user with no organisation, an unknown route, and a request with no credential. Result: 29 pass, 0 fail at review time, 64 pass, 0 fail after 7a-i and 7a-ii on 17 Dec 2026, 112 pass, 0 fail after the F-03 fix on 18 Dec 2026, 118 pass, 0 fail after the F-04 fix on 18 Dec 2026, 120 pass, 0 fail after the F-08 fix on 18 Dec 2026, 121 pass, 0 fail after the F-10 fix on 18 Dec 2026.
+**Verified by test, not only by reading:** the contract test authenticates as organisation A and probes all 13 org-scoped paths with organisation B's identifiers, expecting 404 and the `not_found` code. It also covers a foreign project id inside the caller's own org, a list filter pointing at another org, a token issued to another user, an orphan user with no organisation, an unknown route, and a request with no credential. Result: 29 pass, 0 fail at review time, 64 pass, 0 fail after 7a-i and 7a-ii on 17 Dec 2026, 112 pass, 0 fail after the F-03 fix on 18 Dec 2026, 118 pass, 0 fail after the F-04 fix on 18 Dec 2026, 120 pass, 0 fail after the F-08 fix on 18 Dec 2026, 121 pass, 0 fail after the F-10 fix on 18 Dec 2026, 125 pass, 0 fail after the D-03, D-09, and D-10 fix on 18 Dec 2026.
 
 ---
 

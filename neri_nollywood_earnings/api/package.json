@@ -12,6 +12,7 @@
     "encrypt-storage": "node scripts/encrypt-storage.js",
     "encrypt-db": "node scripts/encrypt-db.js",
     "invite": "node scripts/invite.js",
+    "request-log": "node scripts/request-log.js",
     "test": "node --test --test-concurrency=1 \"tests/*.test.js\""
   },
   "engines": {
