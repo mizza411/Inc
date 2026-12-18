@@ -10,7 +10,7 @@
 
 ## 1. Findings summary
 
-16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02 and F-05 were fixed in follow-ups on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 12 remain open (4 Medium, 5 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
+16 findings. One High, six Medium, six Low, three Informational. All were open when this review was written. F-01 was fixed in a follow-up fix slice on 17 December 2026, F-02, F-05, and F-06 were fixed in follow-ups on 18 December 2026, and F-11 was closed by the 7a-ii integration tests on 17 December 2026, so 11 remain open (3 Medium, 5 Low, 3 Informational). Nothing was fixed during the review pass itself, because that slice was review and write-up only.
 
 | ID | Severity | Title | Area |
 |---|---|---|---|
@@ -19,7 +19,7 @@
 | F-03 | Medium | Uploads are buffered whole in memory and parsed before the cap helps | Upload |
 | F-04 | Medium | Rate limiter is in-memory, per process, and never evicts | Rate limiting |
 | F-05 | Medium | `trust proxy` true trusts every hop when enabled (fixed 18 Dec 2026) | Config and rate limiting |
-| F-06 | Medium | CORS origin defaults to `*` and allows `X-Dev-User` | Config |
+| F-06 | Medium | CORS origin defaults to `*` and allows `X-Dev-User` (fixed 18 Dec 2026) | Config |
 | F-07 | Medium | Any verified identity can create an active `app_user` row on bootstrap | Auth and tenancy |
 | F-08 | Low | Unhandled-error logging writes the whole error object | Logging |
 | F-09 | Low | Download token travels in the URL path | Download |
@@ -65,11 +65,12 @@
 - **Recommendation:** set a hop count (usually `1`) or the proxy's subnet, never `true`. Keep `TRUST_PROXY=0` until a real proxy exists.
 - **Fixed (18 Dec 2026):** `api/src/config.js` parses `TRUST_PROXY` as an integer hop count from 0 to 10, defaults to 0, and refuses to boot on `true`, `false`, negative, fractional, or oversized values. `api/src/app.js` sets Express `trust proxy` to that hop count only when it is positive, never to `true`. Covered by `api/tests/config.test.js` (3 new tests) and `api/tests/trust-proxy.test.js` (3 tests: app setting is false at 0 and the hop count otherwise, 0 hops ignores a spoofed `X-Forwarded-For`, and 1 hop uses the proxy-appended address). `npm test` passes 92 of 92. `.env.example` documents the hop count.
 
-### F-06 (Medium) - CORS origin defaults to `*` and allows `X-Dev-User`
+### F-06 (Medium) - CORS origin defaults to `*` and allows `X-Dev-User` (fixed 18 Dec 2026)
 
 - **Evidence:** `api/src/config.js:46` defaults `corsOrigin` to `*`. `api/src/app.js:23-24` sets `Access-Control-Allow-Origin` to that value and allows `X-Dev-User`, `X-Dev-Email` and `X-Dev-Name` in `Access-Control-Allow-Headers`. No `Access-Control-Allow-Credentials` is set, which is correct because auth is a header, not a cookie.
 - **Risk:** in Firebase mode the token lives in the `Authorization` header and another origin cannot read it, so the wildcard is low there. In dev mode, any web page open in the browser can call `http://localhost:4000` with `X-Dev-User: demo-owner-a` and read the vault. That is a real risk while dev servers run on the owner's machine, and it compounds F-01.
 - **Recommendation:** default `CORS_ORIGIN` to the web origin (`http://localhost:5173` in dev), require an explicit value in production, and allow the `X-Dev-*` headers only in dev mode.
+- **Fixed (18 Dec 2026):** `api/src/config.js` defaults `CORS_ORIGIN` to `http://localhost:5173` outside production, requires an explicit exact `http(s)` origin in production, and refuses `*`, paths, trailing slashes, and non-origin values. `api/src/app.js` advertises `X-Dev-User`, `X-Dev-Email`, and `X-Dev-Name` only when `AUTH_MODE=dev`, keeps `Access-Control-Allow-Origin` a single configured origin, and still never sets `Access-Control-Allow-Credentials`. Covered by `api/tests/config.test.js` (4 new tests) and new `api/tests/cors.test.js` (2 tests). `npm test` passes 98 of 98. `.env.example` documents `CORS_ORIGIN`.
 
 ### F-07 (Medium) - Any verified identity can create an active `app_user` row on bootstrap
 
@@ -256,6 +257,6 @@ Plus `GET /healthz`, unauthenticated by design, returns status, service name and
 | 7a-ii (done 17 Dec 2026) | F-11 closed (both tenancy probes added) plus the auth and upload negative cases listed in the satellite |
 | 7c-i | Data protection draft, separate document |
 | 7d-i | F-09 proxy log note, F-12 headers at the proxy, F-13 one-hour token window, F-07 Firebase sign-up setting |
-| A small fix slice (F-01 done 17 Dec 2026, F-02 and F-05 done 18 Dec 2026) | F-06 (default CORS origin) |
+| A small fix slice (F-01 done 17 Dec 2026, F-02, F-05, and F-06 done 18 Dec 2026) | All four config and auth follow-ups fixed |
 
-F-01 was the one to fix before any non-local deployment, and it is fixed. F-02 and F-05 are fixed too. F-06 is small and sits in the same files.
+F-01 was the one to fix before any non-local deployment, and it is fixed. F-02, F-05, and F-06 are fixed too. The remaining Medium findings are F-03 (upload buffering), F-04 (in-memory rate limiter), and F-07 (bootstrap sign-up gate).

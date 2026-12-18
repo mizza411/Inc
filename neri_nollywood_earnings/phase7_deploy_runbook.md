@@ -20,7 +20,7 @@ Only two environments exist today: local dev and the test schema. There is no de
 | `STORAGE_ENCRYPTION_KEY` | blank, fixed non-secret fallback | same fallback | required, from a secret store |
 | Database | `neri` on `127.0.0.1:3307` | `neri_test` on the same server | managed MySQL 8 with TLS |
 | Storage root | `api/storage`, files are AES-256-GCM envelopes | `storage-test`, envelopes | encrypted volume, or an S3 adapter |
-| `CORS_ORIGIN` | `*` (default) | `*` | the exact web origin |
+| `CORS_ORIGIN` | `http://localhost:5173` (default) | `http://localhost:5173` | the exact web origin, required |
 | `TRUST_PROXY` | `0` | `0` | integer hop count 0 to 10, `1` only behind one known proxy |
 | Web | Vite dev server on 5173 with a proxy | not used | static build behind the same origin or a proxy |
 | TLS | none | none | required at the proxy |
@@ -33,6 +33,8 @@ The fail-closed rules in `api/src/config.js` are part of the environment contrac
 - `AUTH_MODE=firebase` refuses to boot with no `FIREBASE_PROJECT_ID` (`config.js:61-65`).
 - `NODE_ENV=production` refuses to boot with no `PHONE_HASH_PEPPER` (`config.js:69-73`).
 - `NODE_ENV=production` refuses to boot with no `STORAGE_ENCRYPTION_KEY` or a malformed one (not 64 hex characters or base64 of 32 bytes).
+- `CORS_ORIGIN` must be one exact `http(s)` origin, never `*`, and production refuses to boot without it. Outside production it defaults to `http://localhost:5173`.
+- `TRUST_PROXY` is an integer hop count from 0 to 10, default `0`. Boolean or malformed values refuse to boot.
 
 A deploy that skips one of these does not start. That is deliberate, and it is the one thing the runbook must not work around.
 
@@ -217,7 +219,7 @@ Run these in order. Each one catches a different failure.
 |---|---|---|
 | API alive | `Invoke-RestMethod http://127.0.0.1:4000/healthz` | `status: ok` |
 | Auth closed | `Invoke-WebRequest http://127.0.0.1:4000/v1/me` | 401 |
-| Tests green | `cd api; npm test` | 92 pass, 0 fail |
+| Tests green | `cd api; npm test` | 98 pass, 0 fail |
 | Sign in | open 5173, enter `demo-owner-a` | project list opens |
 | Create project | use the form | 201, project appears |
 | Add performer | add a cast row | 201, row appears |
@@ -309,7 +311,7 @@ These are the reasons this runbook is not a production recipe. Each one is alrea
 | TLS | Not in the repo | Traffic is plain without a proxy |
 | Process manager and restart policy | Not in the repo. Compose has no `restart:` | The API stays down after a crash |
 | Log rotation | None. Console only | Disk fills, and there is no retained log |
-| CORS | F-06, default `*` | Any origin can call the API from a browser |
+| CORS | F-06 fixed 18 Dec 2026: origin defaults to `http://localhost:5173` outside production and production requires an explicit origin, never `*` | Set the exact web origin on deploy, and keep `X-Dev-*` headers off outside dev |
 | `trust proxy` | F-05 fixed 18 Dec 2026: integer hop count 0 to 10 only, never `true` | Still set the true hop count behind a proxy or client IP is wrong |
 | Rate limiter | F-04, in memory and per process | One API process only, or move to a shared store |
 | Backups | No job. 7d-ii is parked | No restore has been drilled |

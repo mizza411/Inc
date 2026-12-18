@@ -22,6 +22,7 @@ const CLEARED_KEYS = [
   'PHONE_HASH_PEPPER',
   'STORAGE_ENCRYPTION_KEY',
   'TRUST_PROXY',
+  'CORS_ORIGIN',
 ];
 
 function runConfig(overrides) {
@@ -32,7 +33,7 @@ function runConfig(overrides) {
     Object.assign(env, overrides || {});
 
     const script = `const { env } = require(${JSON.stringify(CONFIG_PATH)});
-process.stdout.write(JSON.stringify({ authMode: env.authMode, nodeEnv: env.nodeEnv, trustProxy: env.trustProxy }));`;
+process.stdout.write(JSON.stringify({ authMode: env.authMode, nodeEnv: env.nodeEnv, trustProxy: env.trustProxy, corsOrigin: env.corsOrigin }));`;
 
     return spawnSync(process.execPath, ['-e', script], { cwd: dir, env, encoding: 'utf8' });
   } finally {
@@ -96,9 +97,11 @@ test('config accepts a valid STORAGE_ENCRYPTION_KEY in production', () => {
     FIREBASE_PROJECT_ID: 'demo-neri',
     PHONE_HASH_PEPPER: 'a-long-test-pepper',
     STORAGE_ENCRYPTION_KEY: '11'.repeat(32),
+    CORS_ORIGIN: 'https://app.example.com',
   });
   assert.equal(result.status, 0, result.stderr);
   assert.equal(JSON.parse(result.stdout).nodeEnv, 'production');
+  assert.equal(JSON.parse(result.stdout).corsOrigin, 'https://app.example.com');
 });
 
 test('config refuses a malformed STORAGE_ENCRYPTION_KEY even in development', () => {
@@ -131,4 +134,36 @@ test('config refuses boolean, negative, fractional, or oversized TRUST_PROXY', (
     assert.notEqual(result.status, 0, `expected refusal for TRUST_PROXY=${raw}`);
     assert.match(result.stderr, /TRUST_PROXY must be an integer hop count from 0 to 10/);
   }
+});
+
+test('config defaults CORS_ORIGIN to the local web origin outside production', () => {
+  const result = runConfig({ FIREBASE_PROJECT_ID: 'demo-neri' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).corsOrigin, 'http://localhost:5173');
+});
+
+test('config refuses production without an explicit CORS_ORIGIN', () => {
+  const result = runConfig({
+    NODE_ENV: 'production',
+    AUTH_MODE: 'firebase',
+    FIREBASE_PROJECT_ID: 'demo-neri',
+    PHONE_HASH_PEPPER: 'a-long-test-pepper',
+    STORAGE_ENCRYPTION_KEY: '11'.repeat(32),
+  });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /CORS_ORIGIN is required when NODE_ENV=production/);
+});
+
+test('config refuses wildcard or malformed CORS_ORIGIN', () => {
+  for (const raw of ['*', 'https://app.example.com/', 'https://app.example.com/path', 'not-a-url', 'javascript:alert(1)']) {
+    const result = runConfig({ FIREBASE_PROJECT_ID: 'demo-neri', CORS_ORIGIN: raw });
+    assert.notEqual(result.status, 0, `expected refusal for CORS_ORIGIN=${raw}`);
+    assert.match(result.stderr, /CORS_ORIGIN must be an exact http\(s\) origin/);
+  }
+});
+
+test('config accepts an explicit CORS_ORIGIN outside production', () => {
+  const result = runConfig({ FIREBASE_PROJECT_ID: 'demo-neri', CORS_ORIGIN: 'http://localhost:3000' });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(JSON.parse(result.stdout).corsOrigin, 'http://localhost:3000');
 });

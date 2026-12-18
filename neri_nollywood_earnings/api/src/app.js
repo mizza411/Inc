@@ -11,6 +11,18 @@ const projects = require('./modules/projects/projects.routes');
 const performers = require('./modules/performers/performers.routes');
 const documents = require('./modules/documents/documents.routes');
 
+const BASE_CORS_HEADERS = ['Content-Type', 'Authorization', 'X-Client-Version'];
+const DEV_CORS_HEADERS = ['X-Dev-User', 'X-Dev-Email', 'X-Dev-Name'];
+
+/**
+ * The X-Dev-* identity headers are advertised only in dev auth mode. Phase 7b
+ * finding F-06.
+ */
+function corsAllowHeaders(authMode) {
+  const list = authMode === 'dev' ? BASE_CORS_HEADERS.concat(DEV_CORS_HEADERS) : BASE_CORS_HEADERS;
+  return list.join(', ');
+}
+
 /**
  * Express trust proxy takes a hop count, never true. A boolean true reads
  * req.ip from the leftmost X-Forwarded-For value, which the caller controls
@@ -28,9 +40,11 @@ function createApp() {
   app.use(requestContext());
   app.use(express.json({ limit: '1mb' }));
 
+  const allowHeaders = corsAllowHeaders(env.authMode);
+
   app.use((req, res, next) => {
     res.setHeader('Access-Control-Allow-Origin', env.corsOrigin);
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Dev-User, X-Dev-Email, X-Dev-Name, X-Client-Version');
+    res.setHeader('Access-Control-Allow-Headers', allowHeaders);
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
     res.setHeader('Access-Control-Expose-Headers', 'X-Request-Id, Retry-After');
     if (req.method === 'OPTIONS') return res.status(204).end();
@@ -95,4 +109,4 @@ function createApp() {
   return app;
 }
 
-module.exports = { createApp, applyTrustProxy };
+module.exports = { createApp, applyTrustProxy, corsAllowHeaders };

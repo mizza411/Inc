@@ -5,6 +5,35 @@ require('dotenv').config();
 const { parseKey } = require('./lib/crypto');
 
 const MAX_TRUST_PROXY_HOPS = 10;
+const DEFAULT_CORS_ORIGIN = 'http://localhost:5173';
+
+/**
+ * CORS_ORIGIN must name one exact web origin. A wildcard lets any page call
+ * the API from the browser, and production refuses to boot without an
+ * explicit origin. Phase 7b finding F-06.
+ */
+function parseCorsOrigin(value, nodeEnv) {
+  const text = value === undefined || value === '' ? '' : String(value).trim();
+  if (nodeEnv === 'production' && !text) {
+    throw new Error('Refusing to start: CORS_ORIGIN is required when NODE_ENV=production.');
+  }
+  const origin = text || DEFAULT_CORS_ORIGIN;
+  if (origin === '*') {
+    throw new Error('Refusing to start: CORS_ORIGIN must be an exact http(s) origin, not *.');
+  }
+  let parsed;
+  try {
+    parsed = new URL(origin);
+  } catch (err) {
+    throw new Error('Refusing to start: CORS_ORIGIN must be an exact http(s) origin.');
+  }
+  if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || parsed.origin !== origin) {
+    throw new Error(
+      'Refusing to start: CORS_ORIGIN must be an exact http(s) origin, without a path or trailing slash.'
+    );
+  }
+  return parsed.origin;
+}
 
 /**
  * TRUST_PROXY is a hop count, never a boolean. Express with `trust proxy` true
@@ -65,7 +94,7 @@ const env = {
   pageSizeMax: 100,
   pageSizeDefault: 25,
 
-  corsOrigin: process.env.CORS_ORIGIN || '*',
+  corsOrigin: null,
 
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
 };
@@ -115,5 +144,7 @@ if (storageKeyText) {
   // above refuses to boot without STORAGE_ENCRYPTION_KEY.
   env.storage.encryptionKey = Buffer.alloc(32, 0x2a);
 }
+
+env.corsOrigin = parseCorsOrigin(process.env.CORS_ORIGIN, env.nodeEnv);
 
 module.exports = { env, MAX_TRUST_PROXY_HOPS };
