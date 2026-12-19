@@ -19,7 +19,7 @@ After a Nigerian wedding, couples still owe thank-yous to a large guest list and
 
 ## Where it actually is (updated 2026-12-14)
 
-- **Live app, free during early access (paywall off):** `https://idfpx3qzz847sfprtyzthg.streamlit.app`
+- **Live app, free during early access (paywall off):** `https://eventcomms.streamlit.app`
 - **Live landing:** `https://mizza411.github.io/Inc/Strategy-2-Problem-Solving/post-wedding-comms-pack/landing/`
 - **Pack folder:** `../Strategy-2-Problem-Solving/post-wedding-comms-pack/`
 - **Phase 0b copy (bio, 3 posts, DM):** `../Strategy-2-Problem-Solving/post-wedding-comms-pack/PHASE_0b_PITCH.md`

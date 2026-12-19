@@ -6,7 +6,7 @@
 
 **Pricing (locked for v1):** **₦10,000 flat** self-serve - no tiers. Optional **₦15,000 done-for-you** pilot if you run Wizard-of-Oz manually (your labor, separate offer).
 
-**Live state (2026-12-14):** App is live at `https://idfpx3qzz847sfprtyzthg.streamlit.app`, free during early access (`PAYMENTS_DISABLED=1`). Landing is live at `https://mizza411.github.io/Inc/Strategy-2-Problem-Solving/post-wedding-comms-pack/landing/` and its button opens the app. Paystack is off until the 0b go. So 0b runs as **"let them use it, then ask the price question directly"** - no Card page, no pay button to show yet.
+**Live state (2026-12-14):** App is live at `https://eventcomms.streamlit.app`, free during early access (`PAYMENTS_DISABLED=1`). Landing is live at `https://mizza411.github.io/Inc/Strategy-2-Problem-Solving/post-wedding-comms-pack/landing/` and its button opens the app. Paystack is off until the 0b go. So 0b runs as **"let them use it, then ask the price question directly"** - no Card page, no pay button to show yet.
 
 ---
 

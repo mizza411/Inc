@@ -1358,7 +1358,7 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 ---
 
 ### 7. Post-Wedding Comms Pack (Wedding — B2C digital)
-**Status (2026-12-13):** P0+P1 **code done**; automated suite **green 2026-12-09** (6 steps) with the **payment guard added 2026-12-11** (20 Paystack tests); Phase 1b provider layer **landed 2026-12-07**; **Streamlit app live** (`idfpx3qzz847sfprtyzthg.streamlit.app`, paywall off); **landing page published 2026-12-09** (early-access copy, no gate, no Paystack claim); short manual **§B ✅ (12-09) · §D ✅ (12-11) · §P1 ✅ test-mode (12-13)**; **remaining:** Phase 0b outreach (IG + DMs), then a decision on **unlock persistence** before charging real money. Two honest caveats: the hosted card page is still unseen (Paystack's test page offered the Success/Bank Auth/Declined simulator instead), and a free-tier sleep or reboot drops the session unlock unless the couple re-uses their reference.
+**Status (2026-12-13):** P0+P1 **code done**; automated suite **green 2026-12-09** (6 steps) with the **payment guard added 2026-12-11** (20 Paystack tests); Phase 1b provider layer **landed 2026-12-07**; **Streamlit app live** (`eventcomms.streamlit.app`, paywall off); **landing page published 2026-12-09** (early-access copy, no gate, no Paystack claim); short manual **§B ✅ (12-09) · §D ✅ (12-11) · §P1 ✅ test-mode (12-13)**; **remaining:** Phase 0b outreach (IG + DMs), then a decision on **unlock persistence** before charging real money. Two honest caveats: the hosted card page is still unseen (Paystack's test page offered the Success/Bank Auth/Declined simulator instead), and a free-tier sleep or reboot drops the session unlock unless the couple re-uses their reference.
 
 > **Correction (2026-12-07):** The 2026-07-23 status above said Phase 1b DeepSeek had shipped and the suite had re-passed. It had not. `generation.py` was still OpenAI-only, and `test_generation_providers.py` failed with `ImportError: missing_key_message`. The provider layer was written on 2026-12-07 and the full suite now passes for real.  
 **Goal:** WhatsApp-first **post-wedding comms** for couples — AI-drafted guest thank-yous (gift/spray-aware), vendor wrap-up, checklist — **one-time B2C fee**; no MC/planner SaaS.  
@@ -1380,7 +1380,7 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 | Phase 1b DeepSeek / multi-provider | ✅ Shipped 2026-12-07 (not 2026-07-23) |
 | Landing HTML (`landing/` + smoke) | ✅ **Published** — https://mizza411.github.io/Inc/Strategy-2-Problem-Solving/post-wedding-comms-pack/landing/ (2026-12-09, early-access copy, no gate) |
 | Phase 0b couple outreach | ⬜ Pending (landing + app both live) |
-| Hosted Streamlit app | ✅ Live 2026-12-09 (`idfpx3qzz847sfprtyzthg.streamlit.app`) |
+| Hosted Streamlit app | ✅ Live 2026-12-09 (`eventcomms.streamlit.app`) |
 | Short manual: §B AI, §D phone, §P1 live Paystack | §B ✅ (2026-12-09) · §D ✅ (2026-12-11) · §P1 ✅ **test-mode** (2026-12-13, both caveats open) — see `MANUAL_TEST.md` |
 
 #### v1 definition of done (locked)
@@ -1414,9 +1414,9 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 - [x] Launch playbook — [`LAUNCH_PLAN.md`](../Strategy-2-Problem-Solving/post-wedding-comms-pack/LAUNCH_PLAN.md) (dev first → IG; IG-first variant documented)
 - [x] Landing artifact — [`landing/`](../Strategy-2-Problem-Solving/post-wedding-comms-pack/landing/) + [`DEPLOY.md`](../Strategy-2-Problem-Solving/post-wedding-comms-pack/DEPLOY.md) + `test_landing_smoke.py` (2026-07-23)
 - [x] Publish landing live — GitHub Pages on 2026-12-09 at `https://mizza411.github.io/Inc/Strategy-2-Problem-Solving/post-wedding-comms-pack/landing/` (early-access copy, `CONTACT_URL` = app URL, no phone committed)
-- [x] Host Streamlit Cloud app — live 2026-12-09 at `https://idfpx3qzz847sfprtyzthg.streamlit.app` (public, paywall off)
+- [x] Host Streamlit Cloud app — live 2026-12-09 at `https://eventcomms.streamlit.app` (public, paywall off)
 - [x] Add `DEEPSEEK_API_KEY` in the app's Settings → Secrets (done 2026-12-09)
-- [x] Set `APP_URL` in `landing/config.js` to `https://idfpx3qzz847sfprtyzthg.streamlit.app` (done 2026-12-09; landing smoke 5/5 green; committed `e92a02c`, pushed)
+- [x] Set `APP_URL` in `landing/config.js` to `https://eventcomms.streamlit.app` (done 2026-12-09; landing smoke 5/5 green; committed `e92a02c`, pushed)
 - [ ] Create IG + 3 posts (**after** hosted URL / manual short pass)
 - [ ] DM 3 couples (Version A — ₦10k WTP); optional ₦15k done-for-you
 - [ ] **Go/no-go:** ≥2 couples WTP **₦10,000 flat** self-serve
@@ -1450,7 +1450,7 @@ Final link storage format (per-destination `.md` link lists vs `links.json` regi
 - [x] Short manual §B (AI tone) — passed 2026-12-09 on the live app (DeepSeek messages render in the guest rows)
 - [x] Short manual §D (phone WhatsApp) — passed 2026-12-11 (wa.me link opened WhatsApp with the message pre-filled, emoji intact)
 - [x] Short manual §P1 (test-mode Paystack) — **passed 2026-12-13** on the live app: TEST banner, payment → `?reference=` → unlocked, manual paste-reference fallback also unlocked, gated **Download export CSV** produced a real file. Caveats kept in the Phase 2 list: real card page unseen, unlock lost when the free tier sleeps
-- [x] Hosted deploy + bio/landing URL (`DEPLOY.md` — Pages + Streamlit): app `idfpx3qzz847sfprtyzthg.streamlit.app`, landing published 2026-12-09
+- [x] Hosted deploy + bio/landing URL (`DEPLOY.md` — Pages + Streamlit): app `eventcomms.streamlit.app`, landing published 2026-12-09
 - [ ] Phase 0b go → soft launch
 - [x] Stage/commit/push landing + deploy docs — `c3d8d00` (2026-12-09)
 

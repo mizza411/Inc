@@ -2,7 +2,7 @@
 
 **Added:** 16 December 2026  
 **Product:** Post-Wedding Comms Pack (`post-wedding-comms-pack/`)  
-**Live app (free early access):** `https://idfpx3qzz847sfprtyzthg.streamlit.app`  
+**Live app (free early access):** `https://eventcomms.streamlit.app`  
 **Live landing:** `https://mizza411.github.io/Inc/Strategy-2-Problem-Solving/post-wedding-comms-pack/landing/`  
 **IG and DM copy:** `PHASE_0b_PITCH.md`
 

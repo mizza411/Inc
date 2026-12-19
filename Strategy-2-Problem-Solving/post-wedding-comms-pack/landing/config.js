@@ -9,7 +9,7 @@
  */
 window.PWCP_LANDING = {
   // Early access: the access CTA opens the live app directly (no phone, no gate).
-  CONTACT_URL: "https://idfpx3qzz847sfprtyzthg.streamlit.app",
+  CONTACT_URL: "https://eventcomms.streamlit.app",
   WHATSAPP_E164: "",
-  APP_URL: "https://idfpx3qzz847sfprtyzthg.streamlit.app",
+  APP_URL: "https://eventcomms.streamlit.app",
 };
