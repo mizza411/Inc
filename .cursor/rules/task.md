@@ -302,6 +302,28 @@ cd C:\dev\Inc\field_intelligence_radar
 
 ---
 
+## EVENT-COMMS-RENAME-1 - Broaden visible product name to "Event Comms Pack"
+
+**Status:** 🟢 **COMPLETE** (2026-12-20) - renamed visible copy to "Event Comms Pack", wedding kept as the leading example. Committed and pushed.
+**Goal:** Rename the customer-visible product from "Post-Wedding Comms Pack" to "Event Comms Pack", keeping wedding as the leading example, so non-wedding hosts (birthday, naming ceremony, funeral, owambe, anniversary) are not bounced. The folder path `post-wedding-comms-pack/` stays for now to avoid churn.
+**Folder:** `Strategy-2-Problem-Solving/post-wedding-comms-pack/`
+**Out of scope:** folder rename, repo path change, paywall, provider layer, and any feature work beyond the name and example copy. The landing hero + FAQ body is still wedding-first and is a follow-up slice.
+
+### Phases
+
+- [x] **Phase 0 - Lock wording** - title "Event Comms Pack", tagline "Wedding thank-yous, birthdays, naming ceremonies - any event where you thank your guests."
+- [x] **Phase 1 - App** - `app.py` page_title + title + caption.
+- [x] **Phase 2 - Landing** - `landing/index.html` title + brand + brand-foot, `landing/landing.js` share text.
+- [x] **Phase 3 - Docs + outreach** - `README.md`, `PHASE_0b_PITCH.md`, `MARKETING_CHANNELS.md`, `Prospect-Businesses/wedding.md`, plus the Inc Hub auto-open label.
+- [x] **Phase 4 - Prove** - `test_landing_smoke.py` updated, smoke 5/5 green, py_compile green.
+- [x] **Phase 5 - Commit/push** - slice-committed only the rename files.
+
+**Key files:** `app.py`, `landing/index.html`, `landing/landing.js`, `test_landing_smoke.py`, `README.md`, `PHASE_0b_PITCH.md`, `MARKETING_CHANNELS.md`, `Prospect-Businesses/wedding.md`, `inc_launcher/launcher_config.json`
+
+**Next:** optional follow-up slice to broaden the landing hero + FAQ body beyond wedding.
+
+---
+
 ## BB-TIMED-1 — Timed / minimal-UI bookmark review (§5 add-on) (pointer)
 
 **Status:** 🟢 **BB-TIMED-1 Phases 0–7 ✅** + automated sign-off ✅ (2026-08-20)  
