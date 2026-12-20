@@ -26,8 +26,8 @@ from whatsapp_export import build_export_dataframe, export_copy_text
 load_dotenv()
 
 st.set_page_config(page_title="Post-Wedding Comms Pack", layout="wide")
-st.title("Post-Wedding Comms Pack (MVP)")
-st.caption("WhatsApp-first guest thank-yous and vendor wrap-up — review before sending.")
+st.title("Post-Wedding Comms Pack")
+st.caption("Early access - free now, ₦10,000 at launch. WhatsApp-ready guest thank-yous and vendor wrap-ups. Review every message before you send.")
 
 if "couple_names" not in st.session_state:
     st.session_state.couple_names = "We"
