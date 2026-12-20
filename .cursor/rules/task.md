@@ -320,7 +320,7 @@ cd C:\dev\Inc\field_intelligence_radar
 
 **Key files:** `app.py`, `landing/index.html`, `landing/landing.js`, `test_landing_smoke.py`, `README.md`, `PHASE_0b_PITCH.md`, `MARKETING_CHANNELS.md`, `Prospect-Businesses/wedding.md`, `inc_launcher/launcher_config.json`
 
-**Next:** optional follow-up slice to broaden the landing hero + FAQ body beyond wedding.
+**Next:** none - landing hero + FAQ body broadened beyond wedding.
 
 ---
 
