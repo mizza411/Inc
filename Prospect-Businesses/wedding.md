@@ -23,7 +23,8 @@ After a Nigerian wedding, couples still owe thank-yous to a large guest list and
 - **Live landing:** `https://mizza411.github.io/Inc/Strategy-2-Problem-Solving/post-wedding-comms-pack/landing/`
 - **Pack folder:** `../Strategy-2-Problem-Solving/post-wedding-comms-pack/`
 - **Phase 0b copy (bio, 3 posts, DM):** `../Strategy-2-Problem-Solving/post-wedding-comms-pack/PHASE_0b_PITCH.md`
-- **Price to test in Phase 0b, not yet charged:** ₦10,000 flat, once per wedding
+- **Price to test in Phase 0b, not yet charged:** ₦10,000 flat, once per event
+- **Broadened 2026-12-20:** the product now leads with "Event Comms Pack" (weddings first, birthdays, naming ceremonies, and other events later). The folder stays `post-wedding-comms-pack/`.
 
 ## MVP sketch
 

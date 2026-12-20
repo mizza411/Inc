@@ -7,7 +7,7 @@
     APP_URL: String(loc.APP_URL || pub.APP_URL || "").trim(),
   };
 
-  var text = encodeURIComponent("ACCESS — Post-Wedding Comms Pack");
+  var text = encodeURIComponent("ACCESS - Event Comms Pack");
   var waHref = cfg.WHATSAPP_E164
     ? "https://wa.me/" + cfg.WHATSAPP_E164 + "?text=" + text
     : "";

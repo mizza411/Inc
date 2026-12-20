@@ -2,7 +2,7 @@
 
 **Goal:** Validate **₦10,000 flat** self-serve willingness-to-pay before public v1 launch.  
 **Target:** 3 recently married couples (Abuja/Lagos); **go** if ≥2 say yes to **₦10k for the app** (or pay for early access).  
-**Product:** Post-Wedding Comms Pack - WhatsApp thank-yous + vendor wrap-up.
+**Product:** Event Comms Pack - WhatsApp thank-yous + vendor wrap-up (weddings first, any event later).
 
 **Pricing (locked for v1):** **₦10,000 flat** self-serve - no tiers. Optional **₦15,000 done-for-you** pilot if you run Wizard-of-Oz manually (your labor, separate offer).
 
@@ -184,11 +184,11 @@ No testimonials, no guest counts, no "500 couples", no fake urgency, no claim th
 
 ## Core message (kept for launch, after the 0b go)
 
-**Headline:** Post-wedding thank-yous in one afternoon - without forgetting anyone.
+**Headline:** Event thank-yous in one afternoon - without forgetting anyone.
 
 **Subhead:** Upload your guest list. Get personal WhatsApp thank-yous (gift-aware). Review, send, tick off vendors - **₦10,000 once.**
 
-**One line:** The guilt-killing checklist for Nigerian newlyweds.
+**One line:** The guilt-killing checklist for any Nigerian celebration.
 
 ---
 

@@ -17,7 +17,7 @@ class LandingSmokeTest(unittest.TestCase):
 
     def test_hero_and_price_copy(self) -> None:
         html = (LANDING / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Post-Wedding Comms Pack", html)
+        self.assertIn("Event Comms Pack", html)
         self.assertIn("Still owe thank-yous", html)
         self.assertIn("₦10,000", html)
         self.assertIn('href="styles.css"', html)

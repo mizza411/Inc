@@ -1,4 +1,4 @@
-"""Post-Wedding Comms Pack — Streamlit MVP (P0)."""
+"""Event Comms Pack - Streamlit app (P0)."""
 
 from __future__ import annotations
 
@@ -25,9 +25,9 @@ from whatsapp_export import build_export_dataframe, export_copy_text
 
 load_dotenv()
 
-st.set_page_config(page_title="Post-Wedding Comms Pack", layout="wide")
-st.title("Post-Wedding Comms Pack")
-st.caption("Early access - free now, ₦10,000 at launch. WhatsApp-ready guest thank-yous and vendor wrap-ups. Review every message before you send.")
+st.set_page_config(page_title="Event Comms Pack", layout="wide")
+st.title("Event Comms Pack")
+st.caption("Wedding thank-yous, birthdays, naming ceremonies - any event where you thank your guests. Early access - free now, ₦10,000 at launch. Review every message before you send.")
 
 if "couple_names" not in st.session_state:
     st.session_state.couple_names = "We"

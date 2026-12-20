@@ -1,6 +1,6 @@
-# Post-Wedding Comms Pack — MVP
+# Event Comms Pack - MVP
 
-WhatsApp-first post-wedding gratitude and vendor wrap-up for Nigerian couples.  
+WhatsApp-ready guest thank-yous and vendor wrap-up for any Nigerian event - weddings, birthdays, naming ceremonies.  
 **Strategy one-pager:** [`../post-wedding-comms-pack.md`](../post-wedding-comms-pack.md)
 
 ---

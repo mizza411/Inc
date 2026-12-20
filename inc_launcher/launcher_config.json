@@ -244,7 +244,7 @@
       "path": "Strategy-2-Problem-Solving/post-wedding-comms-pack/MARKETING_CHANNELS.docx"
     },
     {
-      "label": "Post-Wedding Comms Pack (live)",
+      "label": "Event Comms Pack (live)",
       "action": "url",
       "url": "https://eventcomms.streamlit.app"
     }

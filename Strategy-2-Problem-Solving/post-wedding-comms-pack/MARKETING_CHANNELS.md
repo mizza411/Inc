@@ -1,7 +1,7 @@
 # Marketing channels (besides Instagram)
 
 **Added:** 16 December 2026  
-**Product:** Post-Wedding Comms Pack (`post-wedding-comms-pack/`)  
+**Product:** Event Comms Pack (`post-wedding-comms-pack/`)  
 **Live app (free early access):** `https://eventcomms.streamlit.app`  
 **Live landing:** `https://mizza411.github.io/Inc/Strategy-2-Problem-Solving/post-wedding-comms-pack/landing/`  
 **IG and DM copy:** `PHASE_0b_PITCH.md`
@@ -13,7 +13,7 @@ Short answer: **word of mouth is the strongest channel here.** But the channel m
 It works for weddings because newlyweds talk to other newlyweds, and guests ask "who wrote that message?". Three things make it happen rather than hope for it:
 
 - **Ask at the right moment.** Not when they sign up. Ask right after they finish sending, when the relief is fresh: "If you know one couple still owing thank-yous, send them this link."
-- **Make the output itself a referral surface.** Offer an optional footer in exported messages: *"Drafted with Post-Wedding Comms Pack"*. Some couples will want it off, so default it off and let them tick it. Every guest who reads one of those messages is a potential couple or a friend of one.
+- **Make the output itself a referral surface.** Offer an optional footer in exported messages: *"Drafted with Event Comms Pack"*. Some couples will want it off, so default it off and let them tick it. Every guest who reads one of those messages is a potential couple or a friend of one.
 - **Keep a simple referral deal for launch.** During free early access, money is odd, so ask for a name instead: "One couple you know who got married recently?" Then you DM them yourself.
 
 **Ask line, copy-ready:**
