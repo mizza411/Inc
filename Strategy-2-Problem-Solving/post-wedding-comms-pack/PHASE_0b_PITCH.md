@@ -12,6 +12,8 @@
 
 ## Live 0b copy (2026-12-14) - use this
 
+**Updated 2026-12-20:** Bio and captions now say "free now, ₦10,000 at launch" to match the live app header, and the DM placeholder is replaced with the real landing link.
+
 ### 1. The Instagram account
 
 **Handle options** (check availability, the agent cannot claim them):
@@ -25,7 +27,7 @@
 ```
 Post-wedding thank-yous, done in one afternoon.
 Guest list in → personal WhatsApp drafts out.
-Free while I test it · Abuja & Lagos
+Free now, ₦10,000 at launch · Abuja & Lagos
 ```
 
 **Link field** (displays shortened but resolves, then the landing button opens the app):
@@ -55,7 +57,7 @@ That gap is the whole problem. Aunty Grace sent an envelope and a spray.
 Cousin Amaka sent a blender. They should not get the same message.
 
 Post-wedding thank-yous, done in one afternoon.
-Free while I test it · link in bio
+Free now, ₦10,000 at launch · link in bio
 ```
 
 **Hashtags**, keep it to four: `#NigerianWedding #AbujaWedding #LagosWedding #AsoEbiBella`
@@ -78,7 +80,7 @@ Four steps, one sitting.
 4. Export WhatsApp links, tick people off as you send
 
 No app to install. No sending on your behalf.
-Free while I test it · link in bio
+Free now, ₦10,000 at launch · link in bio
 ```
 
 ### 4. Post 3 - the honest ask
@@ -124,7 +126,7 @@ I built a small tool for exactly that. You upload your guest list, it drafts a
 personal WhatsApp message for each person, and it can mention the gift or spray
 where you noted one. You edit, export the links, tick people off as you send.
 
-It is free while I am testing: [landing link]
+It is free while I am testing: https://mizza411.github.io/Inc/Strategy-2-Problem-Solving/post-wedding-comms-pack/landing/
 
 If you try it, one question: would you have paid ₦10,000 for it? That is the
 price I am testing for launch. "No" is a useful answer, I am not selling you
@@ -142,6 +144,8 @@ Did you get a chance to try it? Even "I opened it and stopped" tells me somethin
 ```
 Fair enough, thank you for the straight answer 🙏
 ```
+
+**Direct app link**, if someone prefers to skip the landing page: `https://eventcomms.streamlit.app`
 
 ### 6. What you record, so the go/no-go is not a feeling
 
