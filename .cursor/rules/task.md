@@ -221,6 +221,19 @@ cd C:\dev\Inc\field_intelligence_radar
 
 ---
 
+## PAUL-PEARL-ROBOTICS-1 - Paul Pearl / Upstream Drive robotics line
+
+**Added:** 20 Dec 2026 (owner confirmed the pair and the robotics line in chat).
+**Owner-confirmed pair:** **Paul Pearl / Upstream Drive**. Robotics is what the pair will handle.
+**Status:** Open. Planning only. No app, folder, build, spend, or registration claim yet.
+**Existing pack:** `Upstream-Drive-Consultancy/` (UDC-1) stays cyber/privacy. Do not merge or rewrite it for robotics.
+**Practice repo (current):** `D:\cleaning_robot` - research, links, the grouped index page, and the Robot links tray are committed (no remote). The tray opens the index page daily at 13:34 and is registered with Project Manager (wiring pushed 22 Dec 2026).
+**Plan file (owner-picked 20 Dec 2026):** `C:\dev\Inc\Paul-Pearl\robotics_company_plan.md`.
+**Do not:** claim CAC registration for either name until owner says it is done. Do not create a second tray or restart Project Manager.
+**Done when:** owner-approved robotics company plan exists and the first build or partner step is picked.
+
+---
+
 ## NICHE-EVENT-1 + AGRIC-IDEAS-1 — Niche event series + agric ideas (pointer)
 
 **Status:** 🟢 **Pilot ID 2 · Week 1 scaffold done** (2026-08-08) — owner field next  
