@@ -37,9 +37,9 @@ def test_load_schedule_settings_from_repo_config():
         "daily_task_md",
         "daily_inc_hub",
         "problem_id_live_mwf",
-        "network_ask_mwf",
         "bookmark_review_weekdays",
         "youtube_status_sunday",
+        "pestle_pass_sunday",
     ]
 
 

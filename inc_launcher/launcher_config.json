@@ -86,6 +86,18 @@
           ]
         },
         {
+          "id": "pestle_pass",
+          "label": "PESTLE pass",
+          "action": "agent_run",
+          "prompt_path": "prompts/pestle_pass.txt",
+          "modal_title": "Ready for the weekly PESTLE pass?",
+          "modal_bullets": [
+            "Opens Cursor at the Inc repo",
+            "Pastes the PESTLE pass prompt (~8s)",
+            "Refreshes all 13 prospect businesses"
+          ]
+        },
+        {
           "label": "Run all strategies (CLI menu)",
           "action": "command",
           "command": "python run_all_strategies.py",
@@ -323,6 +335,14 @@
           "setting": "youtube_ops_active",
           "equals": false
         }
+      },
+      {
+        "id": "pestle_pass_sunday",
+        "time": "09:00",
+        "days": [
+          "sun"
+        ],
+        "target": "pestle_pass"
       }
     ]
   }
