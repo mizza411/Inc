@@ -238,6 +238,16 @@ cd C:\dev\Inc\field_intelligence_radar
 
 ---
 
+## PAUL-PEARL-ROBOTICS-BOM-1 - Cleaning robot prototype bill of materials
+
+**Added:** 24 Dec 2026. Follow-up to the completed robotics line parent.
+**Scope:** sources-only bill of materials for one home cleaning (vacuum and mop) robot prototype.
+**Files:** `D:\cleaning_robot\bom_cleaning_robot.md` and `bom_cleaning_robot.docx`.
+**Status:** Open. First draft written. No parts bought yet.
+**Done when:** BOM reviewed and the first parts shortlist is confirmed for a first order (owner action).
+
+---
+
 ## NICHE-EVENT-1 + AGRIC-IDEAS-1 — Niche event series + agric ideas (pointer)
 
 **Status:** 🟢 **Pilot ID 2 · Week 1 scaffold done** (2026-08-08) — owner field next  
