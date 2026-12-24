@@ -20,7 +20,7 @@ def main() -> int:
     print("  OK  tray launcher stub")
 
     from lifecycle_log import lifecycle_log_path
-    from paths import PACKAGE_DIR, resolve_offer_lines_docx, resolve_paul_pearl_note
+    from paths import PACKAGE_DIR, resolve_offer_lines_docx, resolve_paul_pearl_note, resolve_robotics_plan
 
     if PACKAGE_DIR.resolve() != PKG.resolve():
         print(f"FAIL: PACKAGE_DIR {PACKAGE_DIR} != {PKG}")
@@ -48,9 +48,16 @@ def main() -> int:
         return 1
     print(f"  OK  note -> {note}")
 
+    plan = resolve_robotics_plan()
+    if plan is None or not plan.is_file():
+        print("FAIL: robotics plan not found")
+        return 1
+    print(f"  OK  robotics plan -> {plan}")
+
     # Import tray modules without starting pystray mainloop
     import open_offer_lines  # noqa: F401
     import open_paul_pearl_note  # noqa: F401
+    import open_robotics_plan  # noqa: F401
     import schedule  # noqa: F401
     import schedule_poll  # noqa: F401
     import single_instance  # noqa: F401
@@ -149,7 +156,14 @@ def main() -> int:
     if "paul_pearl_market_airgap" in poll_src or "open_paul_pearl_note" in poll_src:
         print("FAIL: schedule poll must not open the Paul Pearl note")
         return 1
+    if "open_robotics_plan" not in poll_src:
+        print("FAIL: schedule must open the robotics plan")
+        return 1
+    if "open_robotics_plan" not in tray_src:
+        print("FAIL: startup must open the robotics plan")
+        return 1
     print("  OK  schedule stays on offer_lines; note is extra menu only")
+    print("  OK  robotics plan wired to startup and schedule")
 
     if "project_reminder" in str(PACKAGE_DIR).replace("\\", "/").lower():
         print("FAIL: package must live under Inc, not project_reminder")

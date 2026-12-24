@@ -1,4 +1,4 @@
-"""Weekday poll — opens offer_lines.docx and the main window (owner ask 22 Nov 2026)."""
+"""Weekday poll - opens offer_lines.docx, the robotics plan, and the main window."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from typing import Optional, Set
 from main_ui import open_main
 from menu_labels import APP_TITLE
 from open_offer_lines import open_offer_lines_docx
+from open_robotics_plan import open_robotics_plan
 from paths import PACKAGE_DIR
 from schedule import (
     PaulPearlScheduleBundle,
@@ -86,6 +87,8 @@ def _open_slot(app, slot: str) -> None:
         _show_toast(slot)
         result = open_offer_lines_docx()
         logger.info("scheduled open %s -> %s", slot, result)
+        plan_result = open_robotics_plan()
+        logger.info("scheduled robotics plan open %s -> %s", slot, plan_result)
 
         app.after(0, lambda: open_main(app))
     finally:

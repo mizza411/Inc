@@ -35,6 +35,7 @@ from menu_labels import (
 )
 from open_offer_lines import maybe_open_on_startup, open_offer_lines_docx
 from open_paul_pearl_note import open_paul_pearl_note
+from open_robotics_plan import open_robotics_plan
 from paths import INC_ROOT, PACKAGE_DIR, resolve_offer_lines_docx
 from schedule import load_schedule_bundle
 from schedule_poll import install_schedule
@@ -133,7 +134,9 @@ def main() -> int:
 
     def on_startup() -> None:
         # Owner ask 22 Nov 2026: main UI + offer_lines.docx both open on start.
+        # Owner ask 23 Dec 2026: also open the robotics plan on start.
         maybe_open_on_startup(enabled=bundle.startup_open_docx)
+        open_robotics_plan()
         open_main(app)
 
     app.after(800, on_startup)

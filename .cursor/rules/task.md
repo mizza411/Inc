@@ -232,6 +232,8 @@ cd C:\dev\Inc\field_intelligence_radar
 **Do not:** claim CAC registration for either name until owner says it is done. Do not create a second tray or restart Project Manager.
 **Done when:** owner-approved robotics company plan exists and the first build or partner step is picked.
 
+**24 Dec 2026:** Owner asked the robotics plan to auto-open like `offer_lines.docx`. Built `robotics_company_plan.docx` from `robotics_company_plan.md` and wired it into the engagement tray startup and weekday schedule (additive, keeps `offer_lines.docx`). Smoke PASS. Tray restarted, log shows "opened robotics plan".
+
 ---
 
 ## NICHE-EVENT-1 + AGRIC-IDEAS-1 — Niche event series + agric ideas (pointer)
