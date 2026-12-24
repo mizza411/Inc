@@ -225,7 +225,7 @@ cd C:\dev\Inc\field_intelligence_radar
 
 **Added:** 20 Dec 2026 (owner confirmed the pair and the robotics line in chat).
 **Owner-confirmed pair:** **Paul Pearl / Upstream Drive**. Robotics is what the pair will handle.
-**Status:** Open. Planning only. No app, folder, build, spend, or registration claim yet.
+**Status:** 🟢 **COMPLETE** (24 Dec 2026) — Plan approved, first build or partner step picked (home cleaning robots plus parts).
 **Existing pack:** `Upstream-Drive-Consultancy/` (UDC-1) stays cyber/privacy. Do not merge or rewrite it for robotics.
 **Practice repo (current):** `D:\cleaning_robot` - research, links, the grouped index page, and the Robot links tray are committed (no remote). The tray opens the index page daily at 13:34 and is registered with Project Manager (wiring pushed 22 Dec 2026).
 **Plan file (owner-picked 20 Dec 2026):** `C:\dev\Inc\Paul-Pearl\robotics_company_plan.md`.
@@ -233,6 +233,8 @@ cd C:\dev\Inc\field_intelligence_radar
 **Done when:** owner-approved robotics company plan exists and the first build or partner step is picked.
 
 **24 Dec 2026:** Owner asked the robotics plan to auto-open like `offer_lines.docx`. Built `robotics_company_plan.docx` from `robotics_company_plan.md` and wired it into the engagement tray startup and weekday schedule (additive, keeps `offer_lines.docx`). Smoke PASS. Tray restarted, log shows "opened robotics plan".
+
+**24 Dec 2026:** Owner approved the one-page plan as-is, then picked the first build or partner step: home cleaning robots plus parts. Parent "Done when" met. Follow-up work (bill of materials, supplier profile and contact, prototype build) is new tasks.
 
 ---
 
