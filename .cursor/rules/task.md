@@ -243,8 +243,10 @@ cd C:\dev\Inc\field_intelligence_radar
 **Added:** 24 Dec 2026. Follow-up to the completed robotics line parent.
 **Scope:** sources-only bill of materials for one home cleaning (vacuum and mop) robot prototype.
 **Files:** `D:\cleaning_robot\bom_cleaning_robot.md` and `bom_cleaning_robot.docx`.
-**Status:** Open. First draft written. No parts bought yet.
+**Status:** 🟢 **COMPLETE** (26 Dec 2026) — BOM reviewed and first parts shortlist confirmed. No parts bought yet.
 **Done when:** BOM reviewed and the first parts shortlist is confirmed for a first order (owner action).
+
+**26 Dec 2026:** BOM reviewed and confirmed complete (sources real, buy and print split matches the plan, no prices). First parts shortlist confirmed: drive (2x N20 motors with encoders + 42 mm wheels + TB6612FNG or DRV8833 driver), ESP32 controller, 14.4 V Li-ion pack with BMS + buck converter, LDS02RR LiDAR. Cleaning parts are a later order.
 
 ---
 
