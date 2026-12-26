@@ -2976,3 +2976,18 @@ When Inc A/B is stable, **separately** consider Automations for: `project_remind
 **v1 definition of done (formulation chain):** Daily Automation A + gated Automation B produce same-day packed `.md` + `.docx`; §14 held; Hub override intact; pytest green; **C not required**.  
 **v1.1:** Phase 7 local sync + open **all not-yet-shown** packs — **met 2026-10-10**.
 
+---
+
+## SME-SCAM-ALERT-1 - SME scam alerts subscription (SMS, planned airtime payment)
+
+**Status:** Phase 0 done (docs only, 26/12/2026). No app, no code.
+**Folder:** `C:\dev\Inc\sme_scam_alerts\` (`README.md`, `gateway_route.md` and `gateway_sales_message.md` plus 9 markdown files in `pilot\`)
+**One-liner:** traders pay a small weekly amount (test price N110 for 7 days), with airtime payment planned but not yet confirmed, for 2 to 3 scam alert SMS or WhatsApp messages a week. Sources are public bank, ngCERT, NITDA, NCC, EFCC and NPF notices.
+**Related:** `nigeria_sme_loss_prevention` (different idea, cross-link only). Adjacent to section 18 SME Compliance Lite (reminders idea, no shared build).
+
+- [x] Phase 0 - docs in Inc: folder and 12 markdown files created - 26/12/2026
+- [ ] Phase 1 - free pilot (owner action, no code): pick one trader WhatsApp group, send 7 days of alerts by hand, fill tracker. Done when tracker has results and a pass, weak or stop verdict
+- [ ] Phase 2 - delivery and payment (after pilot pass): pick a Nigerian SMS gateway and confirm whether it offers recurring airtime or VAS subscription billing. If airtime billing is not offered, choose bank transfer or a virtual account. Test signup and opt-out on the confirmed route. Done when one test number can subscribe and stop
+- [ ] Phase 3 - paid launch (after Phase 2): first paying group, review renewals. Done when one group renews once
+
+**Do not:** build app, tray, launcher or auto-launch before Phase 1 pass. **No secrets in chat or files.**
