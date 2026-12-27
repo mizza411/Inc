@@ -2978,7 +2978,7 @@ When Inc A/B is stable, **separately** consider Automations for: `project_remind
 
 ---
 
-## SME-SCAM-ALERT-1 - SME scam alerts subscription (SMS, planned airtime payment)
+## SME-SCAM-ALERT-1 - Safe Trader Alerts subscription (SMS, planned airtime payment)
 
 **Status:** Phase 0 done (docs only, 26/12/2026). No app, no code.
 **Folder:** `C:\dev\Inc\sme_scam_alerts\` (`README.md`, `gateway_route.md` and `gateway_sales_message.md` plus 9 markdown files in `pilot\`)
@@ -2991,6 +2991,8 @@ When Inc A/B is stable, **separately** consider Automations for: `project_remind
 - [ ] Phase 3 - paid launch (after Phase 2): first paying group, review renewals. Done when one group renews once
 
 **Do not:** build app, tray, launcher or auto-launch before Phase 1 pass. **No secrets in chat or files.**
+
+**Rename 27/12/2026:** customer-facing name changed from "SME Scam and Fraud Alerts" to "Safe Trader Alerts" (SMS sender ID "SafeTrader"). Updated in `sme_scam_alerts/` and `Prospect-Businesses/`. Internal slugs and the task ID keep the old wording so existing references and the hub open actions still work.
 
 **Recording 27/12/2026 (chat close-out):**
 
