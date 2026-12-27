@@ -2991,3 +2991,12 @@ When Inc A/B is stable, **separately** consider Automations for: `project_remind
 - [ ] Phase 3 - paid launch (after Phase 2): first paying group, review renewals. Done when one group renews once
 
 **Do not:** build app, tray, launcher or auto-launch before Phase 1 pass. **No secrets in chat or files.**
+
+**Recording 27/12/2026 (chat close-out):**
+
+- Goal of this chat: fully record the SME scam alerts idea, add a Prospect-Businesses card, add the auto-record rule, build the Word one-pager, and move the Fintech gaps note out of the Entrepreneur routine into the Inc hub.
+- Stopped at: recording and hub integration done and committed. Next step: run the free 7-day WhatsApp pilot (Phase 1) and send the gateway sales questions.
+- Open phases: Phase 1 free pilot (not started), Phase 2 delivery and payment (not started, blocked on the gateway airtime-billing answer), Phase 3 paid launch (not started, waits on Phase 2).
+- Open blockers: recurring airtime or VAS billing unconfirmed, BulkSMSNigeria DND corporate route price unconfirmed, SmartSMSSolutions actual rate unconfirmed, Africa's Talking and Termii sender ID approval times unconfirmed, CAC route and cost unconfirmed, no gateway account, sender ID, or pilot started.
+- Files that matter, all committed: Prospect-Businesses/sme-scam-fraud-alerts.md plus -funding.md (68260cb), .cursor/rules/inc_prospect_auto_record.mdc (68260cb), sme_scam_alerts/sme_scam_fraud_alerts.md plus .docx wired into inc_launcher/launcher_config.json hub_open_actions (b2b7f9d), gateway_route.md section 6 and gateway_sales_message.md WhatsApp version (ed476d6), Fintech gaps note moved from the Entrepreneur routine into the Inc hub open actions.
+- Worth keeping: gateway contact channels are in gateway_route.md section 6. No secrets, owner contact details, or owner money amounts in tracked files.
