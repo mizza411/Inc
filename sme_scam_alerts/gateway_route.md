@@ -266,3 +266,27 @@ Practical reading: sender ID and SMS sending are straightforward. The hard part 
 | SmartSMSSolutions | https://smartsmssolutions.com/products/bulk-sms | Starter and Growth rates, 24 to 48 hour approval, conflicting preview price |
 | SmartSMSSolutions | https://smartsmssolutions.com/products/api | API page N2.50 per SMS, no setup or monthly fee |
 | SmartSMSSolutions | https://developer.smartsmssolutions.com/ | Developer docs and sender ID create endpoint fields |
+
+## 6. Gateway contact channels (verified 27 December 2026)
+
+Opened pages:
+
+- https://www.bulksmsnigeria.com/contact
+- https://smartsmssolutions.com/contact
+- https://africastalking.com/contact
+- https://africastalking.com/about
+- https://termii.com/contact
+
+| Gateway | Sales or new account channel | Support channel | What the page says |
+|---------|------------------------------|-----------------|--------------------|
+| BulkSMSNigeria | sales@bulksmsnigeria.com | support@bulksmsnigeria.com or +234 905 003 0090 | One phone line serves sales and support. Live chat is offered from any page. Hours shown are Monday to Saturday, 8:00 AM to 6:00 PM. Head office is in Calabar, Cross River State |
+| SmartSMSSolutions | WhatsApp +234 803 551 5868 or support@smartsmssolutions.com | Same WhatsApp, email, live chat and phone +234 803 551 5868 | Page says all four channels go to the same support team. For sales or volume pricing it says WhatsApp or email is best and they will connect the right person within a working day. Live chat link: https://tawk.to/chat/5eb90645967ae56c52189f31/1fknc8sdo |
+| Africa's Talking | Nigeria phone +234 816 066 3047 or info@africastalking.com | Same channels plus the Help Centre links on the site | No separate sales email is shown on the contact page. Holiday notice says offices are closed 18 December 2026 to 6 January 2027, but the platform and support teams remain active |
+| Termii | Talk to sales card on the contact page, or book a meeting at https://calendar.app.google/9SQ9iC8neuoUvmsCA | support@termii.com | No direct sales email or phone number is shown on the contact page. The page lists offices in Lagos, Nairobi and Accra |
+
+Practical use:
+
+- Copy the message in `gateway_sales_message.md` and send it to one or all four gateways from your own email or WhatsApp.
+- Ask for written answers to the four questions in that message, especially the recurring airtime or VAS subscription question.
+- Do not assume a support-only channel is sales. The pages above show where sales or new-account questions are invited.
+- No opened contact page confirms recurring airtime collection for a small business. That answer still waits for gateway replies.

@@ -27,7 +27,7 @@ A trader or small business owner pays a small amount from airtime (test price id
 - Public SMS rates: Africa's Talking shows about N4.60 to N6.00 per SMS for Nigeria depending on network, type and tier. Termii does not publish a Nigeria SMS rate card. BulkSMSNigeria shows N6.49 per SMS excluding 7.5% VAT, about N6.98 with VAT, flat across major networks, with a premium DND route priced by sales. SmartSMSSolutions shows conflicting figures of N6.43, N6.18, N2.50 and N0.00 on different pages, so ask sales for a written quote.
 - Payment: recurring airtime deduction for a N110 weekly subscription is not confirmed on any page opened. Shared USSD shows N53,750 monthly plus a N100,000 deposit, which is session access, not a subscription collection product. Bank transfer or a virtual account is the clear fallback until a telco or gateway confirms airtime subscription billing.
 - Pilot week is free. Paid plan starts only after the pilot shows demand.
-- Full notes: `gateway_route.md`.
+- Full notes and contact channels: `gateway_route.md`.
 
 ## Folder map
 
