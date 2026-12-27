@@ -60,4 +60,4 @@ Each prospect idea card must have a sibling `{slug}-funding.md` copied from [`FU
 | `event-sponsorship-brokerage.md` | Event sponsorship brokerage for Abuja organisers, 20 per cent commission, not started |
 | `property-document-verification.md` | Human real-estate document check, no app, not started |
 | `neri-nollywood-rights.md` | Nollywood contract and rights records (NERI), not started |
-| `sme-scam-fraud-alerts.md` | SMS and WhatsApp scam alerts for small businesses, pilot first |
+| `sme-scam-fraud-alerts.md` | SMS and WhatsApp safety alerts for small businesses, pilot first |

@@ -1,4 +1,4 @@
-# SME scam and fraud alerts funding
+# Safe Trader Alerts funding
 
 **Idea card:** `sme-scam-fraud-alerts.md`
 **Status:** funding note

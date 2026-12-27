@@ -1,10 +1,10 @@
-# SME Scam Alerts Subscription
+# Safe Trader Alerts Subscription
 
 **Status:** Phase 0 docs only. No app, no code, no paid launch yet.
 
 ## In one line
 
-A trader or small business owner pays a small amount from airtime (test price idea: N110 for 7 days, or about N300 a month) and gets 2 to 3 short SMS or WhatsApp alerts a week about scam patterns circulating now, so they do not lose money to fake transfers, phishing links or OTP tricks.
+A trader or small business owner pays a small amount from airtime (test price idea: N110 for 7 days, or about N300 a month) and gets 2 to 3 short SMS or WhatsApp alerts a week about safety risks circulating now, so they do not lose money to fake transfers, phishing links or OTP tricks.
 
 ## Who pays
 

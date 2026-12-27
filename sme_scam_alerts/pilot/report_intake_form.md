@@ -2,7 +2,7 @@
 
 ## Opening line (send with every intake)
 
-[Brand] never asks for your PIN, OTP, password or card details. If anyone asks, it is not from us. Answer the questions below so we can warn others. Your name and number stay private.
+Safe Trader Alerts never asks for your PIN, OTP, password or card details. If anyone asks, it is not from us. Answer the questions below so we can warn others. Your name and number stay private.
 
 ## Questions (WhatsApp reply style)
 

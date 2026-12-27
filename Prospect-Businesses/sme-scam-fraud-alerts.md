@@ -1,4 +1,4 @@
-# SME scam and fraud alerts
+# Safe Trader Alerts
 
 **Status:** prospect
 **Added:** 2026-12-27
@@ -9,7 +9,7 @@
 
 ## Problem
 
-Nigerian small businesses such as market traders, POS and mobile money operators, and online sellers lose money to recurring scam patterns, fake transfers, phishing links and OTP tricks. Warnings are spread across public pages and are not turned into a short, affordable weekly alert.
+Nigerian small businesses such as market traders, POS and mobile money operators, and online sellers lose money to recurring safety risks, fake transfers, phishing links and OTP tricks. Warnings are spread across public pages and are not turned into a short, affordable weekly alert.
 
 ## Why this is a prospect
 
@@ -20,7 +20,7 @@ Nigerian small businesses such as market traders, POS and mobile money operators
 
 ## MVP sketch
 
-- Scope: 2 to 3 short SMS or WhatsApp alerts a week on scam patterns circulating now. Free 7-day pilot first, paid plan only after demand is shown.
+- Scope: 2 to 3 short SMS or WhatsApp alerts a week on safety risks circulating now. Free 7-day pilot first, paid plan only after demand is shown.
 - Est. cost (USD): not estimated, pilot-first
 - Platforms: WhatsApp first, then SMS through a Nigerian gateway with a registered sender ID
 

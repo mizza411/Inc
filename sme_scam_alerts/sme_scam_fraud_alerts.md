@@ -1,6 +1,6 @@
-# SME Scam and Fraud Alerts
+# Safe Trader Alerts
 
-A trader or small business owner pays a small weekly fee, with a test price idea of N110 for 7 days, about N300 a month, and receives 2 to 3 short SMS or WhatsApp alerts a week about scam patterns, so they do not lose money to fake transfers, phishing links or OTP tricks.
+A trader or small business owner pays a small weekly fee, with a test price idea of N110 for 7 days, about N300 a month, and receives 2 to 3 short SMS or WhatsApp alerts a week about safety risks, so they do not lose money to fake transfers, phishing links or OTP tricks.
 
 ## Who pays
 
