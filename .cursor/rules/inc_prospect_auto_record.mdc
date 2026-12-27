@@ -1,0 +1,40 @@
+---
+description: When a new business idea is recorded in Inc, create its Prospect-Businesses card and funding sibling automatically, so the owner does not have to remind the agent.
+alwaysApply: true
+---
+
+# Prospect auto-record (Inc)
+
+## When this applies
+
+Use this when a new business idea is recorded in the Inc repo, in any of these places:
+
+- A new business_ideas_YYYYMMDD output under agent-business-idea-runs/outputs/.
+- A new idea card or parent row in task.md.
+- The owner names a new business idea in chat.
+
+Skip Started-Businesses graduation, research archives, and ideas the owner says to skip.
+
+This rule is the standing default for the Prospect-Businesses inbox. It takes precedence over older notes that say a card is created only after an explicit owner yes, but only for the inbox. Graduation into Started-Businesses still needs an explicit owner yes.
+
+## Do
+
+- Create one Prospect-Businesses/{slug}.md from TEMPLATE.md for the idea, without waiting to be reminded.
+- Create the sibling {slug}-funding.md from FUNDING_TEMPLATE.md in the same pass, following the prospect funding sibling rule.
+- Fill only what the idea already states. Keep money, percents and investor names blank unless a public source is cited beside the figure.
+- Link back to the source run or task row.
+- Add one pointer row to the Active shortlist table in Prospect-Businesses/README.md.
+- Before adding, check the folder and the task file so you do not create a second card for the same idea.
+
+## Do not
+
+- Auto-graduate anything into Started-Businesses/. Graduation stays owner-only.
+- Bulk import every idea from a run. Record only the idea the owner named or the one chosen as a prospect.
+- Invent a problem, a market, a cost, or a source that is not already recorded.
+- Put secrets, the owner's own money, account details, or contact information in the card.
+- Send a message, open a tray, or change an app as part of this rule.
+
+## Notes
+
+- This rule records the idea card. It does not start a build, a pilot, or a sale.
+- If an idea already has a Prospect-Businesses card, point to that card and do not create a second one. A task.md parent alone does not replace the card, so create the card when one is missing.
