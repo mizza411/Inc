@@ -259,6 +259,18 @@
       "label": "Event Comms Pack (live)",
       "action": "url",
       "url": "https://eventcomms.streamlit.app"
+    },
+    {
+      "id": "fintech_gaps_nigeria",
+      "label": "Nigeria Fintech gaps (Dec 2026)",
+      "action": "file",
+      "path": "fintech_gaps_ng/fintech_gaps_nigeria_20261226.docx"
+    },
+    {
+      "id": "sme_scam_fraud_alerts",
+      "label": "SME Scam and Fraud Alerts (idea)",
+      "action": "file",
+      "path": "sme_scam_alerts/sme_scam_fraud_alerts.docx"
     }
   ],
   "schedules": {
