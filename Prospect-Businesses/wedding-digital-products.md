@@ -27,7 +27,10 @@ Nigerian couples and guests buy wedding digital products (e-invites, aso ebi loo
 
 | Date | Action | Done? |
 |------|--------|-------|
-| 2026-12-14 | Build the free invitation template and test whether people opt in | [ ] |
+| 2026-12-14 | Build the free invitation template | [x] |
+| 2026-12-14 | Host the template and write the opt-in flow copy | [x] |
+| TBD | Decide the business name and price | [ ] |
+| TBD | Run the opt-in test (share the join prompt with real couples) | [ ] |
 
 **Go:** clear signups that convert to a first paid product.
 **Kill:** no opt-ins after a fair test.
@@ -36,3 +39,5 @@ Nigerian couples and guests buy wedding digital products (e-invites, aso ebi loo
 
 - Related but separate: `wedding.md` is the post-wedding thank-you pack, a different product
 - Price points stay `(blank)` until the owner sets them
+- Live template: `https://mizza411.github.io/Inc/Strategy-2-Problem-Solving/wedding-digital-products/invitation-template.html`
+- Opt-in flow copy: `Strategy-2-Problem-Solving/wedding-digital-products/opt-in-flow.md`
